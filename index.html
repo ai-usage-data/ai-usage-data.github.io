@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unlocking AI Usage Data for Labor Market Research</title>
+<meta name="description" content="Anthropic, OpenAI, Microsoft, and Google have published analyses of their usage data. This paper examines eight limitations of those analyses and proposes a two-tier reporting framework.">
+<meta property="og:title" content="Unlocking AI Usage Data for Labor Market Research: Design Choices and Tradeoffs">
+<meta property="og:description" content="What people use frontier AI for, why the four developers' analyses cannot yet be compared or combined, and a framework of two reporting tiers: comparable public releases and controlled access for accredited researchers.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ffffff; --panel:#f7f7f6; --panel-2:#eeeeec;
+    --ink:#1a1a1a; --ink-2:#454545; --ink-3:#767676;
+    --line:#e6e6e4; --line-2:#cfcfcc;
+    --accent:#7d2a26; --accent-2:#5e1f1c;
+    --dark:#1e1e1e;
+    --ok:#3f6249; --mid:#836524; --no:#9c4038;
+    --display:"Fraunces",Georgia,serif;
+    --serif:"Source Serif 4",Georgia,serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--serif);font-optical-sizing:auto;color:var(--ink);background:var(--paper);font-size:17.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  ::selection{background:#eadfdc}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+  .prose{max-width:800px;margin:0 auto}
+  p{margin:0 0 1.15em}
+  a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2.5px}
+  a:hover{color:var(--accent-2)}
+  strong{font-weight:600}
+
+  /* ---------- header ---------- */
+  header{border-bottom:1px solid var(--line);padding:64px 0 44px}
+  .head-in{max-width:860px;margin:0 auto;padding:0 28px;text-align:center}
+  .kicker{font-size:13.5px;color:var(--ink-3);margin-bottom:22px}
+  h1{font-family:var(--display);font-size:36px;line-height:1.22;font-weight:600;color:var(--ink);margin:0 auto 20px;max-width:800px}
+  .authors{font-size:15.5px;color:var(--ink-2);line-height:1.75;max-width:760px;margin:0 auto}
+  .authors sup{font-size:11px;color:var(--ink-3)}
+  .affils{font-size:13.5px;color:var(--ink-3);line-height:1.7;margin-top:8px}
+  .linkrow{margin-top:22px;font-size:15.5px}
+  .linkrow a{margin:0 10px}
+  .draftline{margin-top:18px;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+
+  /* ---------- sections ---------- */
+  section{padding:52px 0}
+  section.band{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  h2{font-family:var(--display);font-size:26px;line-height:1.25;font-weight:600;color:var(--ink);margin-bottom:18px}
+  h2 .no{color:var(--ink-3);font-weight:500;margin-right:10px}
+  h3{font-family:var(--display);font-size:20px;font-weight:600;color:var(--ink);margin:30px 0 10px}
+  .figure-caption{font-size:13.5px;font-style:italic;color:var(--ink-3);line-height:1.6;max-width:760px;margin:14px auto 0;text-align:center}
+
+  /* ---------- overview + takeaways ---------- */
+  .takeaways{max-width:800px;margin:26px auto 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);padding:6px 0}
+  .tk{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+  .tk:first-child{border-top:none}
+  .tk .n{font-family:var(--display);font-size:21px;font-weight:600;color:var(--accent);line-height:1.3}
+  .tk p{margin:0;font-size:16.5px;color:var(--ink-2);line-height:1.65}
+  .tk p strong{color:var(--ink)}
+
+  /* ---------- conversation example ---------- */
+  .convo-ex{max-width:800px;margin:28px auto 0;border:1px solid var(--line-2);background:#fff}
+  .convo-ex .turn{padding:16px 22px;border-top:1px solid var(--line)}
+  .convo-ex .turn:first-child{border-top:none}
+  .convo-ex .who{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+  .convo-ex .turn.user .who{color:var(--accent)}
+  .convo-ex p{margin:0;font-size:15.5px;color:var(--ink-2);line-height:1.6}
+  .convo-ex .trunc{color:var(--ink-3);font-style:italic}
+
+  /* ---------- fields grid ---------- */
+  .fields{max-width:800px;margin:26px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{padding:14px 18px}
+  .field .f-k{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+  .field .f-v{font-size:14px;line-height:1.55;color:var(--ink-2)}
+  .f-sys{background:#fff;border:1px solid var(--line)}
+  .f-sys .f-k{color:var(--ok)}
+  .f-cls{background:#f9f0ee;border:1px solid #e6d3cf}
+  .f-cls .f-k{color:var(--accent)}
+  .f-guess{background:#faf5e8;border:1px dashed #ddceab}
+  .f-guess .f-k{color:var(--mid)}
+  .f-no{background:#f4f4f2;border:1px dashed var(--line-2)}
+  .f-no .f-k{color:var(--no)} .f-no .f-v{color:var(--ink-2)}
+  .f-wide{grid-column:1/-1}
+  .f-wide .f-v br + span{display:inline-block;margin-bottom:6px}
+
+  /* ---------- evidence flow figure ---------- */
+  .flowfig{max-width:960px;margin:30px auto 0}
+  .flow{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1fr;align-items:stretch}
+  .conn{display:flex;align-items:center;justify-content:center;color:var(--line-2);font-size:16px}
+  .src{background:#fff;border:1px solid var(--line);padding:16px 16px 14px;position:relative}
+  .src.focus{background:var(--dark);border-color:var(--dark)}
+  .src .s-k{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px}
+  .src .s-q{font-family:var(--display);font-size:16px;font-weight:600;color:var(--ink);line-height:1.35;margin-bottom:7px}
+  .src .s-d{font-size:12.5px;color:var(--ink-3);line-height:1.55}
+  .src.focus .s-k{color:#cf9a8c}
+  .src.focus .s-q{color:var(--paper)}
+  .src.focus .s-d{color:#b3a98f}
+  .src .s-tag{position:absolute;top:-10px;left:14px;background:var(--accent);color:var(--paper);font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:2px 9px}
+  .flow-axis{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+  .flow-axis .ax-line{flex:1;height:1px;background:var(--line-2);position:relative}
+  .flow-axis .ax-line::after{content:"";position:absolute;right:-1px;top:-3.5px;border-left:7px solid var(--line-2);border-top:4px solid transparent;border-bottom:4px solid transparent}
+
+  /* ---------- incomparability figure ---------- */
+  .mismatch{max-width:800px;margin:28px auto 0}
+  .mm-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .mm-box{background:#fff;border:1px solid var(--line-2);padding:14px 16px;text-align:center}
+  .mm-box .mm-t{font-family:var(--display);font-size:17px;font-weight:600;color:var(--ink);margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .mm-box .mm-d{font-size:13.5px;color:var(--ink-2);line-height:1.65}
+  .mm-arrows{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;color:var(--line-2);font-size:18px;margin:4px 0}
+  .mm-target{border:1.5px dashed var(--line-2);padding:14px 18px;text-align:center;font-size:14px;color:var(--ink-3);font-style:italic}
+
+  /* ---------- populations figure ---------- */
+  .pops{max-width:800px;margin:24px auto 0;background:#fff;border:1px solid var(--line-2);padding:16px 18px}
+  .pop{padding:13px 16px}
+  .pop .pop-l{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px}
+  .pop .pop-d{font-size:13px;color:var(--ink-2);line-height:1.55;margin-bottom:0}
+  .pop .pop-d + .pop{margin-top:12px}
+  .pop-outer{border:1px dashed var(--line-2)}
+  .pop-outer > .pop-l{color:var(--ink-3)}
+  .pop-mid{background:var(--panel);border:1px solid var(--line-2);margin-top:12px}
+  .pop-mid > .pop-l{color:var(--accent)}
+  .pop-inner{background:#fff;border:1px dashed var(--line-2);margin-top:12px}
+  .pop-inner > .pop-l{color:var(--mid)}
+
+  /* ---------- timeline ---------- */
+  .tl-head{font-family:var(--display);font-size:20px;font-weight:600;color:var(--ink);max-width:800px;margin:44px auto 6px}
+  .timeline{max-width:960px;margin:34px auto 0;position:relative}
+  .tl-track{position:absolute;top:7px;left:2%;right:2%;height:2px;background:var(--line-2)}
+  .tl-items{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;position:relative}
+  .tl-item{padding-top:26px;position:relative}
+  .tl-item::before{content:"";position:absolute;top:0;left:0;width:13px;height:13px;border-radius:50%;background:var(--accent);border:1px solid var(--accent)}
+  .tl-item.future::before{background:var(--paper);border:2px solid var(--accent)}
+  .tl-date{font-family:var(--display);font-size:16px;font-weight:600;color:var(--ink)}
+  .tl-text{font-size:13.5px;color:var(--ink-2);line-height:1.55;margin-top:5px}
+
+  /* ---------- problem cards ---------- */
+  .legend-row{display:flex;gap:26px;margin:26px 0 20px;font-size:14px;color:var(--ink-2);flex-wrap:wrap;font-style:italic}
+  .legend-row b{font-style:normal}
+  .legend-row .chip{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:-1px}
+  .cards-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:start}
+  .cards-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:start}
+  .pcard{background:#fff;border:1px solid var(--line)}
+  .pcard.report{border-left:2px solid var(--accent)}
+  .pcard.measure{border-left:2px solid var(--ink-2)}
+  .pcard summary{list-style:none;cursor:pointer;padding:20px 22px 18px}
+  .pcard summary::-webkit-details-marker{display:none}
+  .p-type{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .report .p-type{color:var(--accent)} .measure .p-type{color:var(--ink-2)}
+  .p-tag{font-size:12px;font-weight:400;letter-spacing:0;color:var(--ink-3);font-style:italic;text-transform:none}
+  .p-title{font-family:var(--display);font-size:18px;font-weight:600;color:var(--ink);line-height:1.3;margin-bottom:7px}
+  .p-face{font-size:14px;font-style:italic;color:var(--ink-2);line-height:1.55}
+  .p-more{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-top:14px}
+  .measure .p-more{color:var(--ink-2)}
+  .pcard[open] .p-more .plus::before{content:"–"}
+  .p-more .plus::before{content:"+"}
+  .p-body{padding:0 22px 22px;border-top:1px solid var(--line)}
+  .p-body h5{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:18px 0 6px}
+  .p-body p{font-size:14px;color:var(--ink-2);line-height:1.65;margin:0}
+
+  /* ---------- framework ---------- */
+  .tiers{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px 0 8px}
+  .tier{position:relative;border:1px solid var(--line-2)}
+  .tier-1{background:#fff}
+  .tier-2{background:var(--dark);border-color:var(--dark)}
+  .t-band{padding:12px 26px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+  .tier-1 .t-band{background:var(--ok);color:#fff}
+  .t-band .t-dot{width:9px;height:9px;border-radius:50%;background:#fff;display:inline-block}
+  .tier-2 .t-band{background:var(--accent);color:#fff}
+  .t-inner{padding:24px 26px 26px}
+  .t-title{font-family:var(--display);font-size:21px;font-weight:600;margin-bottom:6px}
+  .tier-1 .t-title{color:var(--ink)} .tier-2 .t-title{color:var(--paper)}
+  .t-sub{font-size:13.5px;font-style:italic;margin-bottom:14px}
+  .tier-1 .t-sub{color:var(--ink-3)} .tier-2 .t-sub{color:#b3a98f}
+  .t-list{font-size:14.5px;line-height:1.6;padding-left:0;list-style:none}
+  .t-list li{padding:9px 0 9px 22px;position:relative}
+  .tier-1 .t-list li{color:var(--ink-2);border-top:1px solid var(--line)}
+  .tier-2 .t-list li{color:#c9c0a8;border-top:1px solid rgba(252,251,248,.14)}
+  .t-list li strong{font-weight:600}
+  .tier-1 .t-list li strong{color:var(--ink)} .tier-2 .t-list li strong{color:var(--paper)}
+  .t-list li::before{content:"→";position:absolute;left:0;font-weight:500}
+  .tier-1 .t-list li::before{color:var(--ok)} .tier-2 .t-list li::before{color:#cf9a8c}
+
+  /* ---------- ladder ---------- */
+  .ladder{max-width:820px;margin:30px auto 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+  .rung{display:grid;grid-template-columns:190px 1fr 160px;gap:18px;align-items:center;padding:14px 6px;border-top:1px solid var(--line)}
+  .rung:first-child{border-top:none}
+  .rung .r-name{font-family:var(--display);font-size:16px;font-weight:600;color:var(--ink)}
+  .rung .r-desc{font-size:13.5px;color:var(--ink-2);line-height:1.55}
+  .badge{font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;justify-self:end;white-space:nowrap}
+  .badge::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:0.5px}
+  .b-ok{color:var(--ok)} .b-mid{color:var(--mid)} .b-no{color:var(--no)}
+  .rung.deep .r-name{color:var(--ink-2)}
+
+  /* ---------- roles ---------- */
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 30px;margin-top:32px}
+  .role{border-top:1px solid var(--line-2);padding-top:14px}
+  .role h4{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
+  .role p{font-size:13.5px;color:var(--ink-2);line-height:1.65;margin:0}
+
+  /* ---------- why cooperate ---------- */
+  .args{counter-reset:arg;max-width:800px;margin:28px auto 0}
+  .arg{display:grid;grid-template-columns:52px 1fr;gap:18px;padding:20px 0;border-top:1px solid var(--line)}
+  .arg::before{counter-increment:arg;content:counter(arg) ".";font-family:var(--display);font-size:24px;font-weight:600;color:var(--accent);line-height:1.2}
+  .arg h4{font-family:var(--display);font-size:18px;font-weight:600;color:var(--ink);margin-bottom:5px}
+  .arg p{font-size:15px;color:var(--ink-2);margin:0;line-height:1.65}
+
+  /* ---------- next steps ---------- */
+  .next{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:30px}
+  .nx{border-top:1px solid var(--line-2);padding-top:14px}
+  .nx h4{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .nx p{font-size:13.5px;color:var(--ink-2);line-height:1.65;margin:0}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--dark);padding:52px 0 44px;margin-top:24px}
+  .cite{max-width:720px;margin:0 auto;text-align:center;padding:0 28px}
+  .cite .f-k{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#cf9a8c;margin-bottom:16px}
+  .cite p{color:#c9c0a8;font-size:15.5px;line-height:1.7}
+  .cite p em{color:var(--paper)}
+  .affils .nw{white-space:nowrap}
+  .cite p.thanks{font-size:13.5px;margin-top:10px;color:#a89f88}
+  .cite .btns{margin-top:22px;font-size:15px}
+  .cite .btns a{color:var(--paper);margin:0 12px}
+  .fineprint{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7d745f;margin-top:34px;text-align:center}
+
+  @media (max-width:900px){
+    h1{font-size:28px}
+    .cards-2,.cards-3,.roles,.next,.tiers{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr}
+    .conn{transform:rotate(90deg);padding:4px 0}
+    .tl-items{grid-template-columns:1fr 1fr;gap:20px}
+    .tl-track{display:none}
+    .fields{grid-template-columns:1fr}
+    .comp-row{grid-template-columns:100px 90px 1fr;gap:10px}
+    .mm-row{grid-template-columns:1fr 1fr}
+    .mm-arrows{display:none}
+    .rung{grid-template-columns:1fr;gap:6px}
+    .badge{justify-self:start}
+  }
+
+  /* ---------- additions for this version ---------- */
+  .tl-items{grid-template-columns:repeat(4,1fr);column-gap:0;row-gap:38px}
+  .tl-item{border-top:2px solid var(--line-2);padding:22px 18px 0 0}
+  .tl-item::before{top:-7.5px}
+  .mm-box .mm-d .mm-l{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+  .tier-2 a{color:#cf9a8c}
+  details.comp{overflow-x:auto}
+  .pcard summary .p-face{font-style:normal;color:var(--ink-2)}
+  .pcard summary a{position:relative}
+  details.more{margin:22px 0 0;border-top:1px solid var(--line-2);padding-top:12px}
+  details.more summary{cursor:pointer;font-size:14px;color:var(--accent);list-style:none}
+  details.more summary::-webkit-details-marker{display:none}
+  details.more summary::before{content:"+ ";font-weight:600}
+  details.more[open] summary::before{content:"\2013\00a0"}
+  details.more h4{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:20px 0 6px}
+  details.more p{font-size:15.5px;color:var(--ink-2);line-height:1.7;margin:0}
+  .specimen .sg{background:var(--panel);border-top:1px solid var(--line);padding:9px 20px;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+  .specimen .sg + .sr{border-top:1px solid var(--line)}
+  .figure-caption b{font-style:normal;font-weight:600;color:var(--ink-2)}
+  .pcard .p-static{padding:20px 22px 18px}
+  .pcard .p-static .p-face{font-style:normal;color:var(--ink-2)}
+  .fieldnote{font-size:13.5px;color:var(--ink-3);font-style:italic}
+  .rolelist a{color:var(--accent)}
+  .cards-3 details.pcard[open]{grid-column:1/-1}
+  @media (max-width:820px){.tl-items{grid-template-columns:1fr 1fr}}
+
+  /* ---------- sticky nav ---------- */
+  nav.topnav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.topnav .in{max-width:1000px;margin:0 auto;padding:10px 28px;display:flex;gap:22px;flex-wrap:wrap;font-size:13px;letter-spacing:.02em}
+  nav.topnav a{color:var(--ink-2);text-decoration:none}
+  nav.topnav a:hover{color:var(--accent)}
+  @media (max-width:820px){
+    nav.topnav .in{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:18px;padding:10px 30px 10px 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    nav.topnav .in::-webkit-scrollbar{display:none}
+    nav.topnav a{flex:0 0 auto}
+    nav.topnav::after{content:"";position:absolute;top:0;right:0;bottom:0;width:30px;background:linear-gradient(to right,rgba(255,255,255,0),rgba(255,255,255,.96));pointer-events:none}
+  }
+  /* ---------- numbers strip ---------- */
+  .stats{max-width:960px;margin:36px auto 0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+  .stat{padding:18px 14px;border-left:1px solid var(--line);text-align:center}
+  .stat:first-child{border-left:none}
+  .stat .v{font-family:var(--display);font-size:30px;font-weight:600;color:var(--accent);line-height:1.1}
+  .stat .l{font-size:12.5px;color:var(--ink-3);line-height:1.5;margin-top:6px}
+  /* ---------- occupation inference table ---------- */
+  .ocb{max-width:860px;margin:30px auto 0;border:1px solid var(--line-2);background:#fff;font-size:14px}
+  .ocb .row{display:grid;grid-template-columns:1.1fr .9fr 1.6fr;border-top:1px solid var(--line)}
+  .ocb .row:first-child{border-top:none;background:var(--panel)}
+  .ocb .row>div{padding:12px 16px;line-height:1.55;color:var(--ink-2)}
+  .ocb .row:first-child>div{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .ocb .req{font-style:italic}
+  .ocb .inf{color:var(--accent);font-weight:600}
+  /* ---------- chat vs workflow ---------- */
+  .agentfig{max-width:900px;margin:30px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .af{border:1px solid var(--line-2);background:#fff;padding:18px 20px}
+  .af .h{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:12px}
+  .af .chain{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;font-size:12.5px;line-height:1.4}
+  .af .step{border:1px solid var(--line-2);padding:4px 9px;background:var(--panel)}
+  .af .step.tool{border-style:dashed;background:#f9f0ee;border-color:#e6d3cf}
+  .af .arrow{color:var(--line-2)}
+  .af .out{border:1px solid var(--ink-2);padding:4px 9px;font-weight:600}
+  .af .n{font-size:12.5px;color:var(--ink-2);margin-top:12px;line-height:1.55}
+  .af .n b{color:var(--ink)}
+  /* ---------- specimen release ---------- */
+  .specimen{max-width:760px;margin:34px auto 0;border:1px solid var(--line-2);background:#fff}
+  .specimen .sh{background:var(--dark);color:var(--paper);padding:12px 20px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .specimen .sh b{font-family:var(--display);font-size:15px}
+  .specimen .sr{display:grid;grid-template-columns:200px 1fr auto;gap:12px;padding:11px 20px;border-top:1px solid var(--line);font-size:13.5px;align-items:center}
+  .specimen .sr:nth-child(2){border-top:none}
+  .specimen .sk{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .specimen .sv{color:var(--ink-2);line-height:1.5}
+  .specimen .badge{font-size:10px}
+  /* ---------- comparison table ---------- */
+  details.comp{max-width:960px;margin:28px auto 0}
+  details.comp summary{cursor:pointer;font-size:13.5px;color:var(--accent);list-style:none}
+  details.comp summary::-webkit-details-marker{display:none}
+  details.comp summary::before{content:"+ ";font-weight:600}
+  details.comp[open] summary::before{content:"\2013\00a0"}
+  table.ct{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px;background:#fff}
+  table.ct th,table.ct td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top;line-height:1.5}
+  table.ct th{background:var(--panel);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  table.ct td:first-child{font-weight:600;color:var(--ink)}
+  /* ---------- glossary / bibtex ---------- */
+  details.gloss,details.bib{max-width:800px;margin:26px auto 0;border-top:1px solid var(--line-2);padding-top:12px}
+  details.gloss summary,details.bib summary{cursor:pointer;font-size:13.5px;color:var(--accent);list-style:none}
+  details.gloss summary::-webkit-details-marker,details.bib summary::-webkit-details-marker{display:none}
+  details.gloss dl{margin-top:14px;font-size:14px;display:grid;grid-template-columns:180px 1fr;gap:8px 18px}
+  details.gloss dt{font-weight:600;color:var(--ink)}
+  details.gloss dd{color:var(--ink-2);line-height:1.55}
+  details.bib pre{margin-top:12px;background:var(--panel);border:1px solid var(--line);padding:14px 16px;font-size:12.5px;line-height:1.5;overflow:auto;text-align:left}
+  footer details.bib{border-top:none;margin-top:18px}
+  footer details.bib summary{color:#cf9a8c}
+  footer details.bib pre{background:#2a2a2a;border-color:#3a3a3a;color:#ddd}
+  @media (max-width:820px){.stats{grid-template-columns:1fr 1fr 1fr}.stat:nth-child(4),.stat:nth-child(5){border-top:1px solid var(--line)}.agentfig{grid-template-columns:1fr}.ocb .row{grid-template-columns:1fr}.specimen .sr{grid-template-columns:1fr}details.gloss dl{grid-template-columns:1fr}}
+
+  /* ---------- roles, redesigned ---------- */
+  .rolegrid{max-width:960px;margin:32px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .rl{position:relative;background:#fff;border:1px solid var(--line);border-left:3px solid var(--line-2);padding:18px 20px 17px}
+  .rl h4{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin:0 0 8px}
+  .rl p{font-size:13.5px;color:var(--ink-2);line-height:1.65;margin:0}
+  .rl .tier-tag{display:inline-block;margin-top:11px;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  /* who holds the data */
+  .rl.hold{border-left-color:var(--accent)}
+  /* who runs the system */
+  .rl.run{border-left-color:var(--ok)}
+  /* who checks the work */
+  .rl.check{border-left-color:var(--mid)}
+  .rl.wide{grid-column:1/-1}
+  .rolekey{max-width:960px;margin:26px auto 0;display:flex;gap:26px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3);align-items:center}
+  .rolekey b{color:var(--ink-2);font-weight:600}
+  .rolekey .sw{display:inline-block;width:10px;height:10px;margin-right:7px;vertical-align:-1px}
+  .safeguard{max-width:960px;margin:30px auto 0;background:var(--dark);color:#c9c0a8;padding:22px 26px;font-size:14.5px;line-height:1.7}
+  .safeguard .sg-k{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#cf9a8c;margin-bottom:9px}
+  .safeguard b{color:var(--paper);font-weight:600}
+  @media (max-width:820px){.rolegrid{grid-template-columns:1fr}}
+
+  /* ---------- version 15: group headings, role tags, safeguard colours ---------- */
+  .cards-2{align-items:stretch}
+  .cards-2 details.pcard[open]{grid-column:1/-1}
+  .pcard.report{border-left-width:4px}
+  .pcard.measure{border-left-width:4px}
+  .legend-row.grp-head{margin:30px 0 14px;font-size:15px}
+  .legend-row.grp-rule{border-top:1px solid var(--line-2);padding-top:26px;margin-top:34px}
+  .legend-row.grp-head .chip{width:12px;height:12px}
+  .rl{border-left-width:6px}
+  .rl-grp{font-size:12px;font-weight:600;margin:0 0 7px}
+  .rl.hold .rl-grp{color:var(--accent)}
+  .rl.run .rl-grp{color:var(--ok)}
+  .rl.check .rl-grp{color:var(--mid)}
+  .rolekey .sw{width:14px;height:14px;vertical-align:-2px}
+  .safeguard a{color:inherit}
+  .safeguard .sg-k{color:#c9c0a8}
+
+  /* ---------- version 18: buttons, BibTeX box ---------- */
+  .linkrow{margin-top:26px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+  .linkrow a.btn{margin:0;display:inline-block;padding:9px 22px;border:1px solid var(--accent);border-radius:4px;color:var(--accent);text-decoration:none;font-size:15px;letter-spacing:.01em}
+  .linkrow a.btn:first-child{background:var(--accent);color:var(--paper)}
+  .linkrow a.btn:hover{background:var(--accent-2);border-color:var(--accent-2);color:var(--paper)}
+  .cite .btns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+  .cite .btns a.btn{margin:0;display:inline-block;padding:9px 22px;border:1px solid #6b6455;border-radius:4px;color:var(--paper);text-decoration:none;font-size:15px}
+  .cite .btns a.btn:hover{border-color:var(--paper)}
+  .bibbox{max-width:720px;margin:30px auto 0;text-align:left;background:#2a2a2a;border:1px solid #3a3a3a;border-radius:4px;cursor:pointer}
+  .bibbox .bib-head{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid #3a3a3a;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#cf9a8c}
+  .bibbox button{font:inherit;letter-spacing:.08em;background:transparent;color:#ddd;border:1px solid #6b6455;border-radius:3px;padding:4px 12px;cursor:pointer}
+  .bibbox button:hover{border-color:var(--paper);color:var(--paper)}
+  .bibbox pre{margin:0;padding:14px 16px;font-size:12.5px;line-height:1.5;overflow:auto;color:#ddd;white-space:pre-wrap;word-break:break-word}
+
+  /* ---------- version 19: author links, contact line, comparison steps ---------- */
+  .authors a{color:inherit;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:3px}
+  .authors a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+  .cite p.contact-line{font-size:14.5px;margin-top:18px}
+  .cite p.contact-line a{color:var(--paper)}
+  .steps .arg h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+  .steps .st{font-family:var(--serif);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:3px;white-space:nowrap}
+  .steps .st-part{color:var(--mid);border:1px solid var(--mid)}
+  .steps .st-no{color:var(--no);border:1px solid var(--no)}
+
+  /* ---------- version 20: real conversation ---------- */
+  .convo-ex.real .turn{padding:12px 22px}
+  .convo-ex.real .turn:not(.user){background:var(--panel)}
+  .ocb .req .req-more{display:block;font-style:normal;font-size:13px;color:var(--ink-3);margin-top:6px}
+
+  /* ---------- version 21: occupation figure ---------- */
+  .ocb .who-list{margin:0;padding-left:18px}
+  .ocb.ocb-in{margin:18px 0 0;max-width:none}
+  .p-body .figure-caption{max-width:none;margin:10px 0 6px;text-align:left}
+  .ocb .who-list li{margin:0 0 4px}
+  @media (max-width:820px){
+    .ocb .row:first-child{display:none}
+    .ocb .row>div::before{display:block;font-family:var(--serif);font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:4px}
+    .ocb .row>div:nth-child(1)::before{content:"User request"}
+    .ocb .row>div:nth-child(2)::before{content:"Occupation associated with the task"}
+    .ocb .row>div:nth-child(3)::before{content:"Who the user might actually be"}
+  }
+
+  /* ---------- version 22 ---------- */
+  .limfig{max-width:860px;margin:20px auto 0;display:grid;grid-template-columns:1fr 2fr;gap:14px}
+  .lf-col{background:#fff;border:1px solid var(--line);border-top:4px solid var(--ink-2);padding:14px 16px 8px}
+  .lf-col.lf-report{border-top-color:var(--accent)}
+  .lf-col.lf-measure .lf-items{display:grid}
+  .lf-head{margin-bottom:8px}
+  .lf-head b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+  .lf-report .lf-head b{color:var(--accent)}
+  .lf-head span{display:block;font-size:13px;font-style:italic;color:var(--ink-3);line-height:1.45;margin-top:3px}
+  .lf-item{display:block;text-decoration:none;padding:8px 0;border-top:1px solid var(--line)}
+  .lf-item:hover .lf-t{color:var(--accent)}
+  .lf-t{display:block;font-family:var(--display);font-size:15.5px;font-weight:600;color:var(--ink)}
+  .lf-d{display:block;font-size:13.5px;color:var(--ink-2);line-height:1.5}
+  .lf-measure{column-gap:18px}
+  @media (min-width:821px){.lf-measure{display:grid;grid-template-columns:1fr 1fr;align-content:start}.lf-measure .lf-head{grid-column:1/-1}}
+  @media (max-width:820px){.limfig{grid-template-columns:1fr}}
+  .specimen.release .sr.rr{grid-template-columns:1fr 110px 110px}
+  .specimen.release .rk{color:var(--ink-2);line-height:1.45}
+  .specimen.release .rv{font-family:var(--display);font-weight:600;color:var(--ink);white-space:nowrap}
+  .specimen.release .sg + .sr{border-top:1px solid var(--line)}
+  .specimen.release .sr.rd{grid-template-columns:200px 1fr}
+  @media (max-width:820px){.specimen.release .sr.rd{grid-template-columns:1fr;gap:4px}}
+  @media (max-width:820px){.specimen.release .sr.rr{grid-template-columns:1fr auto}.specimen.release .sr.rr .badge{grid-column:1/-1}}
+  .models{max-width:960px;margin:18px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .model{background:#fff;border:1px solid var(--line);border-left:6px solid var(--ok);padding:18px 20px}
+  .model .m-k{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+  .model h4{font-family:var(--display);font-size:18px;font-weight:600;color:var(--ink);margin:0 0 8px}
+  .model p{font-size:14px;color:var(--ink-2);line-height:1.65;margin:0 0 10px}
+  .model p.m-new{margin:0;padding-top:10px;border-top:1px solid var(--line)}
+  @media (max-width:820px){.models{grid-template-columns:1fr}}
+  .roles4{grid-template-columns:1fr 1fr}
+  .roles4 .rl p{margin:0 0 8px}
+  .roles4 .rl p.rl-new{margin:0}
+  .rl-lab{display:block;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px}
+  .rl-new .rl-lab{color:var(--ink)}
+  @media (max-width:820px){.roles4{grid-template-columns:1fr}}
+
+  /* ---------- version 24 ---------- */
+  .more-link{max-width:800px;margin:18px auto 0;font-size:15px}
+  .more-link a{text-decoration:none}
+  .more-link a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="head-in">
+    <h1>Unlocking AI Usage Data for Labor Market Research</h1>
+    <div class="authors"><a href="https://sites.google.com/view/matthewsharp/home">Matthew Sharp</a><sup>1,*</sup> &middot; <a href="https://www.oii.ox.ac.uk/people/profiles/ole-teutloff/">Ole Teutloff</a><sup>2,3</sup> &middot; <a href="https://bharatchandar.com/">Bharat Chandar</a><sup>4,5</sup> &middot; <a href="https://mateopetel.xyz/">Mateo Petel</a><sup>6</sup> &middot; <a href="https://rishibommasani.github.io/">Rishi Bommasani</a><sup>7</sup></div>
+    <div class="affils"><span class="nw"><sup>1</sup>Oxford Martin AI Governance Initiative</span> &ensp; <span class="nw"><sup>2</sup>Oxford Internet Institute</span> &ensp; <span class="nw"><sup>3</sup>Copenhagen Center for Social Data Science</span> &ensp; <span class="nw"><sup>4</sup>Stanford Digital Economy Lab</span> &ensp; <span class="nw"><sup>5</sup>Centre for the Governance of AI</span> &ensp; <span class="nw"><sup>6</sup>Stanford University</span> &ensp; <span class="nw"><sup>7</sup>Stanford Institute for Human-Centered Artificial Intelligence</span></div>
+    <div class="affils"><sup>*</sup>Lead and corresponding author</div>
+    <div class="linkrow"><a class="btn" href="paper.html">Paper</a><a class="btn js-mail" href="#paper">Contact</a></div>
+  </div>
+</header>
+
+
+
+<!-- ============ OVERVIEW ============ -->
+<section id="overview">
+  <div class="wrap">
+    <div class="prose">
+      <p>More than a billion people now use generative AI. Whether AI will displace workers and who will gain or lose if it does is the subject of much debate. Yet there has been little basic evidence on what people use the technology for.</p>
+      <p><a href="https://www.anthropic.com/economic-index">Anthropic</a>, <a href="https://www.nber.org/papers/w34255">OpenAI</a>, <a href="https://arxiv.org/abs/2507.07935">Microsoft</a>, and <a href="https://blog.google/innovation-and-ai/technology/research/understanding-the-ai-economy/">Google</a> have voluntarily published analyses of their own usage data: anonymized records of what users ask their systems to do. This new source of data could fill a gap as it observes AI use directly rather than predicting what the technology could do or relying on survey respondents recalling what they do with it. If these data are used well, they could support near real-time task-level statistics on how AI is being used for work, which could provide evidence for education, training, and labor market policy. Our review finds these studies promising, but identifies eight limitations that currently restrict how reliably their findings can inform policy.</p>
+    </div>
+
+    <div class="prose" style="margin-top:8px">
+      <h3>Eight limitations of the published analyses</h3>
+    </div>
+    <div class="limfig">
+      <div class="lf-col lf-report">
+        <div class="lf-head"><b>Reporting problems</b><span>A common reporting standard could largely address them</span></div>
+        <a class="lf-item" href="#lim-comparability"><span class="lf-t">Comparability</span><span class="lf-d">Results cannot yet be compared or combined across developers.</span></a>
+        <a class="lf-item" href="#lim-unreported"><span class="lf-t">Unreported activity</span><span class="lf-d">Much enterprise and cloud-hosted usage remains unreported, as does all usage on the platforms of developers that have not published analyses.</span></a>
+      </div>
+      <div class="lf-col lf-measure">
+        <div class="lf-head"><b>Measurement problems</b><span>A standard can only contain them; progress requires further research and external data</span></div>
+        <a class="lf-item" href="#lim-representativeness"><span class="lf-t">Representativeness</span><span class="lf-d">How far a platform&rsquo;s users represent the workforce.</span></a>
+        <a class="lf-item" href="#lim-work"><span class="lf-t">Work vs. non-work</span><span class="lf-d">Whether an interaction is work-related.</span></a>
+        <a class="lf-item" href="#lim-occupation"><span class="lf-t">Occupation</span><span class="lf-d">What the user&rsquo;s occupation is.</span></a>
+        <a class="lf-item" href="#lim-newtasks"><span class="lf-t">New tasks</span><span class="lf-d">Whether a task is new.</span></a>
+        <a class="lf-item" href="#lim-augmentation"><span class="lf-t">Augmentation vs. automation</span><span class="lf-d">Whether AI is automating or augmenting a role.</span></a>
+        <a class="lf-item" href="#lim-agentic"><span class="lf-t">Agentic use</span><span class="lf-d">How to measure agentic use.</span></a>
+      </div>
+    </div>
+    <p class="more-link"><a href="#problems">What would help to address each limitation &rarr;</a></p>
+    <div class="prose" style="margin-top:34px">
+      <h3>Our proposal: two reporting tiers</h3>
+    </div>
+    <div class="takeaways">
+      <div class="tk"><div class="n">1</div><p><strong>A public reporting core:</strong> regular releases of aggregated statistics, based on shared definitions and comparable across developers, at the national and, where feasible and safe, subnational level. These would measure adoption and what AI is used for.</p></div>
+      <div class="tk"><div class="n">2</div><p><strong>Controlled research access:</strong> much more detailed tables for accredited researchers, and links from usage to job postings, official statistics, and confidential employment records, supporting research on the measurement problems.</p></div>
+    </div>
+    <div class="prose" style="margin-top:26px">
+      <p>The framework would support national efforts to build evidence on AI and jobs. The World Bank, the IMF, the OECD, and technology companies including all four developers are now developing a <a href="https://www.lse.ac.uk/global-ai-forum/announcements/announcements-made-at-the-global-forum">Global AI Adoption Index</a>, and the framework indicates what the Index would need to collect to serve labor market research.</p>
+      <p>Developers would remain free to publish analyses using their own methods, provided they distinguish these from their standardized releases.</p>
+    </div>
+    <p class="more-link"><a href="#framework">The proposal in full &rarr;</a></p>
+  </div>
+</section>
+
+<!-- ============ HOW USAGE DATA IS CONSTRUCTED ============ -->
+<section class="band" id="what">
+  <div class="wrap">
+    <div class="prose">
+      <h2><span class="no">1</span>Background</h2>
+      <h3>How usage data is constructed</h3>
+      <p>Most published analyses are based on transcripts of conversations between a user and an AI chatbot, and there is also some early work based on the records of AI agents. Each developer classifies these interactions using privacy-preserving methods, and all four have used language models as classifiers, prompting them to label a conversation, a message, or a cluster of similar conversations. <a href="https://doi.org/10.48550/arXiv.2412.13678">Anthropic&rsquo;s framework</a>, for example, has a model summarize each conversation and groups similar conversations into clusters, so that analysts can study patterns of use without reading the conversations themselves. From a large sample of labeled interactions, a developer can estimate how common each kind of use is, such as the share of conversations that involve coding, and track how that share changes between releases.</p>
+    </div>
+
+    <div class="convo-ex real">
+      <div class="turn user"><div class="who">User</div><p>&ldquo;write an email, i input wrong data on the report&rdquo;</p></div>
+      <div class="turn"><div class="who">Assistant</div><p><span class="trunc">[drafts an email correcting the data]</span></p></div>
+      <div class="turn user"><div class="who">User</div><p>&ldquo;<span lang="zh">&#20320;&#22909;</span>&rdquo;</p></div>
+      <div class="turn"><div class="who">Assistant</div><p><span class="trunc">[replies with a greeting in Chinese]</span></p></div>
+      <div class="turn user"><div class="who">User</div><p>&ldquo;write an email to promise that i will submit report on Friday and once found exceedances, i will notify on whatsapp group or email&rdquo;</p></div>
+      <div class="turn"><div class="who">Assistant</div><p><span class="trunc">[drafts the email]</span></p></div>
+      <div class="turn user"><div class="who">User</div><p>&ldquo;write reply email for Please provide clarification on why there was a delay in notifying us of the in-situ parameter (DO) exceedance and why there was no follow-up action taken after the exceedance was recorded. <span class="trunc">[&hellip;]</span>&rdquo;</p></div>
+      <div class="turn"><div class="who">Assistant</div><p><span class="trunc">[drafts a reply that accepts responsibility and proposes three fixes]</span></p></div>
+    </div>
+    <div class="figure-caption">A real conversation with GPT-3.5, recorded on July 5, 2023. It comes from the <a href="https://huggingface.co/datasets/allenai/WildChat-1M">WildChat</a> dataset (<a href="https://arxiv.org/abs/2405.01470">Zhao et al., 2024</a>; ODC-BY license), a public set of conversations with a third-party chatbot, which offered online users free access to GPT-3.5 and GPT-4 in exchange for their opt-in consent. The last request is cut short. For Anthropic and Microsoft this conversation is one observation; for OpenAI&rsquo;s Signals, which samples messages, it could be up to four.</div>
+
+    <div class="prose" style="margin-top:32px">
+      <p>Some fields of interest are observed directly from the metadata in the system but many other important fields are inferred. Whether the interaction is happening as part of paid work, what economic task is being carried out, and how much of the work is being delegated to the model are all inferred from the exchange. In most analyses, so is the user&rsquo;s occupation.</p>
+    </div>
+
+    <div class="fields">
+      <div class="field f-sys"><div class="f-k">Recorded by the system</div><div class="f-v">Location: Hong Kong &middot; timestamp: 2023-07-05, 10:34 UTC &middot; model: GPT-3.5 Turbo &middot; interface: chat<br><span class="fieldnote">(these fields depend only on the accuracy of the system logs)</span></div></div>
+      <div class="field f-cls"><div class="f-k">Inferred by a classifier</div><div class="f-v">Task: draft correspondence &middot; occupation group: Office and Administrative Support &middot; work or personal: work &middot; interaction mode: directive delegation<br><span class="fieldnote">(each requires a classifier to interpret the text of the exchange; one label fits all three requests here, but where a conversation&rsquo;s requests differ, a classifier that assigns it a single task records only one of them)</span></div></div>
+      <div class="field f-no f-wide"><div class="f-k">Outside the exchange</div><div class="f-v">Whether the user sent the emails as drafted or rewrote them &middot; how long the task took them in all &middot; what the user&rsquo;s job actually is<br><span class="fieldnote">(a transcript can hold clues, as when the last request here shows that someone had asked why a notification was late, but it records these facts in part or not at all; this is one reason why usage data cannot on their own show whether AI substituted for the worker&rsquo;s labor or augmented it)</span></div></div>
+    </div>
+    <div class="figure-caption">How a conversation becomes data. Some fields are recorded by the system; others are inferred from the exchange; and some facts lie outside the exchange, where the transcript records them in part or not at all. The inferred labels shown are illustrative and are not the output of any developer’s classifier.</div>
+    <div class="prose" style="margin-top:40px">
+      <h3>The policy context</h3>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-items">
+        <div class="tl-item"><div class="tl-date">Feb 2025</div><div class="tl-text">First usage-data release: the <a href="https://www.anthropic.com/economic-index">Anthropic Economic Index</a>, the first of six editions to June 2026</div></div>
+        <div class="tl-item"><div class="tl-date">Jul 2025</div><div class="tl-text">US <a href="https://www.whitehouse.gov/wp-content/uploads/2025/07/Americas-AI-Action-Plan.pdf">AI Action Plan</a> proposes an AI Workforce Research Hub at the Department of Labor; <a href="https://arxiv.org/abs/2507.07935">Microsoft</a> publishes its first study</div></div>
+        <div class="tl-item"><div class="tl-date">Sep 2025</div><div class="tl-text"><a href="https://www.nber.org/papers/w34255">OpenAI</a> publishes its NBER paper on how people use ChatGPT; a recurring <a href="https://openai.com/signals/data-download/">Signals</a> portal follows in February 2026</div></div>
+        <div class="tl-item"><div class="tl-date">Feb 2026</div><div class="tl-text"><a href="https://impact.indiaai.gov.in/outcome-resources">New Delhi Frontier AI Impact Commitments</a>: major developers agree to publish statistical insights from usage data</div></div>
+        <div class="tl-item"><div class="tl-date">May&ndash;Jun 2026</div><div class="tl-text"><a href="https://arxiv.org/abs/2605.23958">Microsoft</a> studies enterprise use of M365 Copilot Chat; OpenAI launches <a href="https://openai.com/signals/enterprise-data">Enterprise Signals</a>; the UK establishes the <a href="https://www.gov.uk/government/publications/introducing-the-ai-economics-institute/introducing-the-ai-economics-institute">AI Economics Institute</a></div></div>
+        <div class="tl-item"><div class="tl-date">Jul 2026</div><div class="tl-text">Google releases the first edition of its <a href="https://blog.google/innovation-and-ai/technology/research/understanding-the-ai-economy/">AI &amp; Economy ATLAS</a></div></div>
+        <div class="tl-item"><div class="tl-date">Sep 2026</div><div class="tl-text">A coalition including the World Bank, the IMF, the OECD, and technology companies announces that it is developing a <a href="https://www.lse.ac.uk/global-ai-forum/announcements/announcements-made-at-the-global-forum">Global AI Adoption Index</a></div></div>
+        <div class="tl-item future"><div class="tl-date">Jun 2027</div><div class="tl-text"><a href="https://genevaaisummit.swiss/">Geneva summit</a>, where the Delhi commitments fall due</div></div>
+      </div>
+    </div>
+    <div class="prose" style="margin-top:40px">
+      <h3>Where usage data fits in the evidence base</h3>
+    </div>
+
+    <div class="flowfig">
+      <div class="flow">
+        <div class="src"><div class="s-k">Benchmarks and exposure studies</div><div class="s-q">What <i>can</i> AI do?</div><div class="s-d">Model capabilities on professional tasks, and estimates of how much of an occupation&rsquo;s work AI could perform</div></div>
+        <div class="conn">&#8594;</div>
+        <div class="src"><div class="s-k">Adoption surveys</div><div class="s-q">Who is using it?</div><div class="s-d">Firms and workers asked whether, and roughly how, they use AI</div></div>
+        <div class="conn">&#8594;</div>
+        <div class="src focus"><div class="s-tag">This paper</div><div class="s-k">Usage data</div><div class="s-q">What is it used for?</div><div class="s-d">The observed record of real interactions, task by task</div></div>
+        <div class="conn">&#8594;</div>
+        <div class="src"><div class="s-k">Outcome studies</div><div class="s-q">What changes afterward?</div><div class="s-d">Employment, wages, and productivity following adoption</div></div>
+      </div>
+      <div class="flow-axis">
+        <span>Capability</span>
+        <div class="ax-line"></div>
+        <span>Consequence</span>
+      </div>
+    </div>
+
+    <div class="prose" style="margin-top:40px">
+      <p>The <a href="https://doi.org/10.1287/mnsc.2025.02523">Real-Time Population Survey</a> of US adults asks users to select, from a list, the tasks AI helped with. A list of ten broad task types is far coarser than a task taxonomy, so surveys establish whether and how often people use AI better than what they use it for. The taxonomies developers use contain much more detailed information than such a list: <a href="https://www.onetcenter.org/database.html">O*NET</a> has 332 Intermediate Work Activities and roughly 19,000 task statements, and the analyses have begun to report findings at that level of detail. <a href="https://cdn.openai.com/pdf/work-at-the-frontier-report.pdf">OpenAI finds</a> that more than two-fifths of the occupation-specific work that ChatGPT Business users bring to their individual accounts concerns tasks historically associated with another occupation, and that <a href="https://cdn.openai.com/pdf/work-at-the-frontier-report-202609.pdf">some of it recurs</a> from month to month. On Claude Code, <a href="https://www.anthropic.com/research/claude-code-expertise">Anthropic finds</a> that the share of sessions devoted to debugging nearly halved over seven months, while the estimated value of a typical task increased. However, findings from different developers cannot be compared directly and cannot yet be combined into a broader picture of AI use.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ WHY NOT COMPARABLE ============ -->
+<section id="why">
+  <div class="wrap">
+    <div class="prose">
+      <h2><span class="no">2</span>Why the releases cannot be directly compared or aggregated</h2>
+      <p>Developers differ in what they count as an interaction, how they classify it, and also when they publish their results. Most also report how activity is distributed across categories without revealing how much activity there is overall. Several analyses classify activity against <a href="https://www.onetcenter.org/database.html">O*NET</a>, the US Occupational Information Network, at different levels of its hierarchy, and others use custom taxonomies. The result is four largely separate accounts of AI use.</p>
+    </div>
+
+    <div class="mismatch">
+      <div class="mm-row">
+        <div class="mm-box"><div class="mm-t">Anthropic</div><div class="mm-d">classifies <b>conversations</b><span class="mm-l">O*NET task statements, reached through a DWA in the June 2026 report</span><span class="mm-l">six editions; some series monthly</span></div></div>
+        <div class="mm-box"><div class="mm-t">OpenAI</div><div class="mm-d">classifies individual <b>messages</b><span class="mm-l">O*NET IWAs for consumer use; custom taxonomies for enterprise use and Codex</span><span class="mm-l">two recurring portals, six papers and reports</span></div></div>
+        <div class="mm-box"><div class="mm-t">Microsoft</div><div class="mm-d">classifies <b>conversations</b> in its work-activity studies<span class="mm-l">O*NET IWAs in two studies; custom topics and intents in one</span><span class="mm-l">three one-off studies</span></div></div>
+        <div class="mm-box"><div class="mm-t">Google</div><div class="mm-d">classifies <b>clusters</b> of similar conversation summaries<span class="mm-l">O*NET task statements, reached through an occupation</span><span class="mm-l">one release so far</span></div></div>
+      </div>
+      <div class="mm-arrows"><span>&darr;</span><span>&darr;</span><span>&darr;</span><span>&darr;</span></div>
+      <div class="mm-target">One comparable, additive picture of AI use: not constructible from the current releases</div>
+    </div>
+    <div class="figure-caption">How the four developers differ in unit, taxonomy, and schedule. Anthropic and Google both use O*NET task statements but reach them by different routes. DWAs and IWAs are Detailed and Intermediate Work Activities, two levels of the O*NET hierarchy.</div>
+
+    <details class="comp">
+      <summary>Show the detail behind the diagram: how each developer measures</summary>
+      <table class="ct">
+        <tr><th>Developer</th><th>Platforms analyzed</th><th>Unit of observation</th><th>Task taxonomy</th><th>Cadence</th><th>Open data</th><th>Totals?</th></tr>
+        <tr><td><a href="https://www.anthropic.com/economic-index">Anthropic</a></td><td>Claude.ai and desktop app (chat and Cowork), first-party API, Claude Code</td><td>Whole conversations; sessions for Claude Code</td><td>O*NET task statements (~19,000)</td><td>Six editions since Feb 2025; some series now monthly</td><td>Aggregates on Hugging Face</td><td>Sample counts in earlier datasets; percentages and indices in June 2026</td></tr>
+        <tr><td><a href="https://www.nber.org/papers/w34255">OpenAI</a></td><td>ChatGPT consumer and enterprise, Codex</td><td>Individual user messages; requests for Codex</td><td>O*NET Intermediate Work Activities (332) for consumer; custom taxonomies for enterprise and Codex</td><td>Two recurring portals; six papers and reports</td><td>Signals and Enterprise Signals portals; NBER replication data</td><td>Yes (NBER paper)</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2507.07935">Microsoft</a></td><td><a href="https://arxiv.org/abs/2507.07935">Bing Copilot</a>, <a href="https://doi.org/10.48550/arXiv.2512.11879">Microsoft Copilot</a>, <a href="https://arxiv.org/abs/2605.23958">M365 Copilot Chat</a></td><td>Whole conversations (work-activity studies)</td><td>O*NET Intermediate Work Activities (two studies); custom topic and intent (one)</td><td>Three one-off studies</td><td>GitHub (first study)</td><td>Sample sizes only</td></tr>
+        <tr><td><a href="https://blog.google/innovation-and-ai/technology/research/understanding-the-ai-economy/">Google</a></td><td>Gemini app, AI Mode, free API tier</td><td>Clusters of similar conversation summaries</td><td>O*NET task statements (work); ATUS activity lexicon (non-work)</td><td>One release (July 2026); described as ongoing</td><td>Interactive explorer with downloadable aggregate data (Sep 2026)</td><td>Partial: an extrapolated estimate of work users</td></tr>
+      </table>
+    </details>
+
+    <div class="prose" style="margin-top:44px">
+      <h3>Lining up Claude and ChatGPT, step by step</h3>
+      <p>Anthropic and OpenAI are the two developers with recurring task-level releases, so Claude and ChatGPT are the pair to compare. An attempt to line them up fails at three of its four steps.</p>
+    </div>
+    <div class="args steps">
+      <div class="arg"><div><h4>Put both on one taxonomy <span class="st st-part">Possible, with losses</span></h4><p>Anthropic maps sampled Claude.ai conversations to O*NET task statements; OpenAI&rsquo;s NBER paper and <a href="https://openai.com/signals/data-download/">Signals</a> classify activity at the broader IWA level. O*NET links task statements to DWAs and DWAs to IWAs, so Anthropic&rsquo;s task-level results can in principle be aggregated to IWAs. However, information on task variation within an IWA is lost in doing so, and the mapping is not always one-to-one, so where a task belongs to several DWAs, an allocation rule is required for task-level data that do not record the DWA.</p></div></div>
+      <div class="arg"><div><h4>Match the unit <span class="st st-no">Units differ</span></h4><p>Anthropic classifies whole conversations and assigns each a single task, drawn at random from the highest-confidence candidates identified by its classifier. OpenAI&rsquo;s Signals releases classify sampled user messages while using earlier turns in the conversation as context. A long conversation is one observation for Anthropic, and each of its messages is a candidate observation for OpenAI.</p></div></div>
+      <div class="arg"><div><h4>Match the period <span class="st st-no">No common periods</span></h4><p>There is no common set of reference periods over which changes in usage can be compared systematically across developers. Anthropic&rsquo;s Economic Index and OpenAI&rsquo;s Signals recur, each on its own schedule.</p></div></div>
+      <div class="arg"><div><h4>Weight or add the shares <span class="st st-no">No totals</span></h4><p>Few releases report how much activity there is. Anthropic&rsquo;s <a href="https://www.anthropic.com/research/economic-index-june-2026-report">June 2026 release</a> reports the main task and geographic breakdowns as percentages and indices. OpenAI&rsquo;s <a href="https://www.nber.org/papers/w34255">NBER paper</a> provides the clearest exception, reporting total message volumes for consumer ChatGPT together with weekly active-user counts. A share gives the proportion of observed activity in a category: roughly a third of Claude.ai conversations, for example, involve tasks associated with computer and mathematical occupations, mostly coding. But without a total to multiply it by, it is not clear whether this type of activity is growing or how much of it there is.</p></div></div>
+    </div>
+    <div class="prose" style="margin-top:26px">
+      <p>Differences in the results between platforms may reflect differences in use, differences in measurement, or both. This also means that activity cannot yet be added together to obtain meaningful cross-platform aggregates. For other studies, harmonization would be more challenging: no O*NET crosswalk is provided in the <a href="https://doi.org/10.48550/arXiv.2512.11879">Copilot Usage Report</a> or in OpenAI&rsquo;s <a href="https://arxiv.org/abs/2608.12236">organizational-use</a> and <a href="https://arxiv.org/abs/2606.26959">Codex</a> studies, so each would need a bespoke harmonization exercise.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EIGHT LIMITATIONS ============ -->
+<section class="band" id="problems">
+  <div class="wrap">
+    <div class="prose">
+      <h2><span class="no">3</span>The eight limitations</h2>
+      <p>Each card below opens to show the main responses.</p>
+    </div>
+
+    <div class="legend-row grp-head">
+      <span><span class="chip" style="background:var(--accent)"></span><b>Reporting:</b> a common reporting standard could largely address it</span>
+    </div>
+
+    <div class="cards-2">
+      <details class="pcard report" id="lim-comparability">
+        <summary>
+          <div class="p-type">Reporting</div>
+          <div class="p-title">Comparability</div>
+          <div class="p-face">Studies to date use different units of observation, taxonomies, and release schedules, and most report shares without totals, so results cannot be compared or combined across platforms.</div>
+          <div class="p-more"><span class="plus"></span> What would help to address it</div>
+        </summary>
+        <div class="p-body">
+          <p style="margin-top:16px"><strong>Adopt a common reporting standard, with totals reported to a coordinating body. A developer can publish totals or an index now.</strong></p>
+          <p style="margin-top:10px">A common reporting standard could address much of this comparability problem, with common reporting units and boundary rules, shared definitions and reference classifiers, a fixed release schedule, and totals that each developer would report, in confidence where needed, to a coordinating body, which would publish combined totals, or an index. A developer need not wait for the standard to publish totals, or an index, beside its shares.</p>
+        </div>
+      </details>
+      <details class="pcard report" id="lim-unreported">
+        <summary>
+          <div class="p-type">Reporting</div>
+          <div class="p-title">Unreported activity</div>
+          <div class="p-face">Published statistics omit three kinds of activity that some party observes: much enterprise use, traffic routed through cloud intermediaries, and all use on platforms whose developers have not published analyses. Three developers have analyzed enterprise traffic they observe directly (<a href="https://doi.org/10.48550/arXiv.2511.15080">Anthropic</a>, <a href="https://arxiv.org/abs/2605.23958">Microsoft</a>, <a href="https://arxiv.org/abs/2608.12236">OpenAI</a>), but published coverage is partial. Chinese frontier AI developers have published no usage analyses. Neither have xAI, Mistral AI, Meta, or Amazon.</div>
+          <div class="p-more"><span class="plus"></span> What would help to address it</div>
+        </summary>
+        <div class="p-body">
+          <p style="margin-top:16px"><strong>Extend reporting to more developers, enterprise deployments, and cloud intermediaries. Some gaps would remain.</strong></p>
+          <p style="margin-top:10px">Closing these gaps depends on reporting by the organizations that hold the relevant data. Developers could report more of their enterprise activity where contracts permit statistical analysis, and seek to revise the contracts that do not. Developers that have not yet published could issue comparable releases, and cloud intermediaries could report volumes and customer characteristics for the traffic they host. Wider reporting would close much of the gap but not all of it: some contracts will still bar analysis, intermediaries often cannot classify the content of the conversations they host, and some developers will choose not to report.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="legend-row grp-head grp-rule">
+      <span><span class="chip" style="background:var(--ink-2)"></span><b>Measurement:</b> a standard can only contain it</span>
+    </div>
+
+    <div class="cards-2">
+      <details class="pcard measure" id="lim-representativeness">
+        <summary>
+          <div class="p-type">Measurement</div>
+          <div class="p-title">Representativeness</div>
+          <div class="p-face">Each platform&rsquo;s users are self-selected, so even complete reporting would describe those users and not the workforce or the economy. Releases say little about who the users are, which any correction would need. No platform observes self-hosted open-weight use.</div>
+          <div class="p-more"><span class="plus"></span> What would help to address it</div>
+        </summary>
+        <div class="p-body">
+          <p style="margin-top:16px"><strong>Specify which population and activity each release covers. Use external benchmarks and surveys for calibration and for unobserved use.</strong></p>
+          <p style="margin-top:10px">Wider reporting under a common standard cannot on its own resolve representativeness. External benchmarks are needed to assess how representative platform data are of the wider economy and to calibrate them to it. The first <a href="https://blog.google/innovation-and-ai/technology/research/understanding-the-ai-economy/">ATLAS</a> release takes an initial step in this direction: it adjusts cross-country comparisons for Gemini&rsquo;s market penetration using external web-traffic shares and publishes the adjusted and unadjusted results. However, the adjustment is approximate because the traffic data cover only one platform interface and measure web referrals rather than conversations. There is also a need for surveys, with carefully constructed questions that take into account self-hosted systems and the people and firms that do not use AI. Where demographic information is collected, releases should show how respondents differ from the broader population.</p>
+        </div>
+      </details>
+      <details class="pcard measure" id="lim-work">
+        <summary>
+          <div class="p-type">Measurement</div>
+          <div class="p-title">Work vs. non-work</div>
+          <div class="p-face">Developers define work differently, and a transcript may lack the context needed to tell whether an interaction is work-related. Outsiders can reproduce the developers&rsquo; validation of their classifiers only in part.</div>
+          <div class="p-more"><span class="plus"></span> What would help to address it</div>
+        </summary>
+        <div class="p-body">
+          <p style="margin-top:16px"><strong>Adopt a common definition and reference classifier, validated against users&rsquo; own reports and a shared public benchmark.</strong></p>
+          <p style="margin-top:10px">More reliable classification could combine content-based classification with relevant metadata and validate the result against independent evidence, such as users&rsquo; answers to optional in-product questions and shared public datasets of conversations with known purpose. Releases should also report separately by service line (a specific product, such as a chatbot or a coding agent) and by deployment mode (consumer or enterprise).</p>
+        </div>
+      </details>
+      <details class="pcard measure" id="lim-occupation" open>
+        <summary>
+          <div class="p-type">Measurement</div>
+          <div class="p-title">Occupation</div>
+          <div class="p-face">A transcript shows the task but usually holds no independent record of the user&rsquo;s occupation, and people in many occupations (or outside paid work) perform the same task.</div>
+          <div class="p-more"><span class="plus"></span> An example, and what would help to address it</div>
+        </summary>
+        <div class="p-body">
+          <div class="ocb ocb-in">
+      <div class="row"><div>User request</div><div>Occupation associated with the task</div><div>Who the user might actually be</div></div>
+      <div class="row"><div class="req">Write a Python script that merges all the CSV files in a folder into one file and removes any duplicate rows.</div><div class="inf">Computer Programmers, among other computing occupations</div><div><ul class="who-list"><li>A programmer maintaining a company’s data pipeline</li><li>A financial analyst automating a monthly report</li><li>A student cleaning survey data for a course project</li></ul></div></div>
+    </div>
+          <div class="figure-caption">An illustrative request. Although the task is associated with computer programming occupations, the request could just as easily have come from a financial analyst or a student. The distinction matters when interpreting usage data alongside labor market statistics.</div>
+          <div class="p-type" style="margin-top:24px">What would help to address it</div>
+          <p style="margin-top:6px"><strong>Collect occupation from users or take it from job titles. Treat inferred occupation as experimental.</strong></p>
+          <p style="margin-top:10px">Job titles can supply occupational information for managed accounts, but consumer accounts pose a harder problem. One option is to ask users directly, as labor force surveys do and as Anthropic&rsquo;s <a href="https://www.anthropic.com/research/economic-index-june-2026-report">Economic Index Survey</a> does, though answers may be inaccurate and the users who choose to respond may not be representative of the rest. The second option is to characterize users based on patterns across their sessions rather than single exchanges. Existing studies have already shown that usage can be analyzed across multiple interactions while preserving privacy. OpenAI&rsquo;s <a href="https://arxiv.org/abs/2606.26959">Codex study</a> goes a step further, assigning each user a coarse persona (developer, general knowledge worker, or personal) from the most common label across their requests over 30 days and checking it against HR titles for OpenAI&rsquo;s own staff. Whichever method developers use to allocate tasks to occupations, they should document changes to it, recalculate earlier figures where possible, and flag breaks in the series where they cannot.</p>
+        </div>
+      </details>
+      <details class="pcard measure" id="lim-newtasks">
+        <summary>
+          <div class="p-type">Measurement</div>
+          <div class="p-title">New tasks</div>
+          <div class="p-face">Frontier AI is expected to enable new forms of work. Task taxonomies change slowly, and a classifier built on one cannot return a task outside it, so activity on a new task is absorbed into an existing category or set aside.</div>
+          <div class="p-more"><span class="plus"></span> What would help to address it</div>
+        </summary>
+        <div class="p-body">
+          <p style="margin-top:16px"><strong>Retain and report activity that fits no existing category. Check candidate tasks against job titles, postings, and worker interviews.</strong></p>
+          <p style="margin-top:10px">Developers should retain and report interactions that cannot be matched to existing task categories, rather than discarding them or folding them into the nearest fit. Both Anthropic and Google already cluster conversations from the bottom up (Google as a step before classification, Anthropic alongside it), and clusters that map poorly onto established taxonomies would be a natural place to begin looking for new tasks. <a href="https://blog.google/innovation-and-ai/technology/research/understanding-the-ai-economy/">Google itself lists</a> the detection of new, AI-enabled work categories as an open question. Not all unmatched activity will reflect new work, and candidate tasks would need to be checked against other sources of evidence, in particular job titles, job postings, and worker interviews.</p>
+        </div>
+      </details>
+      <details class="pcard measure" id="lim-augmentation">
+        <summary>
+          <div class="p-type">Measurement</div>
+          <div class="p-title">Augmentation vs. automation</div>
+          <div class="p-face">Transcripts show that AI was used for a task. They do not show the counterfactual (what the user would have done without AI), or how AI changes the value of the worker&rsquo;s remaining tasks and the demand for their labor.</div>
+          <div class="p-more"><span class="plus"></span> What would help to address it</div>
+        </summary>
+        <div class="p-body">
+          <p style="margin-top:16px"><strong>Present the labels as descriptive. Test whether they predict later labor market outcomes.</strong></p>
+          <p style="margin-top:10px">Developers could still publish augmentation and automation labels or delegation scores, but these should be presented as descriptive measures with clear definitions and caveats. Ideally, researchers would test to see whether these measures predict later changes in task allocation, hiring, wages, or occupational structure in settings where those outcomes can be observed. Researchers can begin with public data: Anthropic has published <a href="https://doi.org/10.48550/arXiv.2511.15080">task-level usage for US states</a>, which can be set against state-level job postings and wage statistics. This is sufficient for a first regional test, though the release covers one platform and has few observations for smaller states. More detailed comparisons, such as of usage by occupation within a local labor market, and tests on firm-level usage linked to confidential records require controlled access.</p>
+        </div>
+      </details>
+      <details class="pcard measure" id="lim-agentic">
+        <summary>
+          <div class="p-type">Measurement</div>
+          <div class="p-title">Agentic use</div>
+          <div class="p-face">Conversation and message counts treat one prompt and the many steps an agent then takes as a single unit, and classifying those steps (tool calls, file edits) needs new methods. <a href="https://www.anthropic.com/research/claude-code-expertise">Anthropic</a> and <a href="https://arxiv.org/abs/2606.26959">OpenAI</a>, the two developers reporting task-level agentic measures among the analyses reviewed, use different units and share no workflow definition.</div>
+          <div class="p-more"><span class="plus"></span> What would help to address it</div>
+        </summary>
+        <div class="p-body">
+          <p style="margin-top:16px"><strong>Report two indicators read from logs now. Develop a common workflow definition and new methods for agents&rsquo; records.</strong></p>
+          <p style="margin-top:10px">A public reporting standard needs a unit for agentic usage, and the workflow is the natural candidate. Even without an agreed definition, developers already collect information on the actions their models take (these can be read from logs), which can be compiled into indicators of two kinds: the share of conversations in which the model took at least one action beyond generating text, and the share with actions that changed state outside the conversation. Neither share counts workflows: it is not clear, for example, how a workflow should be counted if one goal spans several sessions. Workflow counts should therefore be reported only where a developer documents its definition of a workflow, and should carry experimental status until a common definition is agreed. A common definition of a workflow would establish what is being counted, but not what work the agent performed or whether it succeeded. Answering these questions requires new methods for analyzing tool calls, file edits, and other records of its actions.</p>
+        </div>
+      </details>
+    </div>
+
+
+
+  </div>
+</section>
+
+<!-- ============ FRAMEWORK ============ -->
+<section id="framework">
+  <div class="wrap">
+    <div class="prose">
+      <h2><span class="no">4</span>Our proposal</h2>
+    </div>
+
+    <div class="prose">
+      <h3>The public reporting core</h3>
+      <p>Each release would cover one service line (a specific product, such as a chatbot or a coding agent) in a single deployment mode (consumer or enterprise), for a defined reference period, and developers would publish at least quarterly. It would report how many active users the service line has and how much it is used within a country, what proportion of this use is work-related, which tasks appear, and the language and mode of use. User counts and volumes measure adoption and intensity of use; the other dimensions show what the use is for. Developers that observe industry and firm size could also publish enterprise activity by each, where the cells pass disclosure rules and their contracts permit statistical use.</p>
+      <p>The public reporting core would be useful on its own. A developer may publish more: Anthropic already releases <a href="https://doi.org/10.48550/arXiv.2511.15080">task-level data for US states</a>. Developers&rsquo; own analyses would continue, kept distinct from their standardized releases.</p>
+      <details class="more">
+        <summary>How the public reporting core would work: totals, classifiers, and validation</summary>
+        <h4>Totals</h4>
+        <p>Until now, the focus has been on shares (how activity is distributed across tasks, occupations, or geographic areas) rather than on population-level totals: the numbers of conversations, messages, tokens, active users and, where a developer has defined them, workflows. With shares alone, researchers cannot tell whether activity on a platform is increasing, or convert reported shares into magnitudes, so these totals are the most important metrics at the outset. Totals are also commercially sensitive: by service line and country, they come close to revealing market share, and few releases have published them so far. The standard would therefore separate reporting from publication. Each developer would report its totals for each service line and country to the coordinating body (in confidence where needed), and the body would publish combined totals, or an index, for the measures that can be summed. A developer could also publish its own totals. One unwilling to do so should publish an index against a base period, which still shows whether activity is increasing.</p>
+        <p>The active user most needs a common definition, because user counts are what a country&rsquo;s adoption rate would be built on, and because the count is of accounts and not of people: an account can be used by more than one person, and one person may have more than one account.</p>
+        <p>Figures reported on common definitions would permit side-by-side comparison, but only some of them can be summed. Activity counts are additive, and can be summed across participating services once the underlying unit, its boundaries, coverage, and accounting rules are defined consistently. Users and firms, by contrast, are not additive. Since individuals or firms may have accounts on several platforms, they would be counted more than once, and summed totals would exceed the true number of users; no individual developer observes the extent of overlap across platforms. The coordinating body would therefore combine developers&rsquo; user counts with survey evidence on how far the users of different services overlap, and publish an adoption rate per working-age person for each country, under the disclosure rules that apply to combined totals.</p>
+        <h4>Common definitions and reference classifiers</h4>
+        <p>Comparability rests on two building blocks: shared definitions of activity and comparable classification procedures. Neither can be achieved by a single developer acting alone. The first is a small set of dimensions that every participating developer would report in a consistent format, using the same definitions and reference period. This would cover country of use, task or activity categories at the IWA level, the proportion of work-related use (based on a common definition), the language of interaction, and the mode of use (how the user and the model divide the work; the coordinating body would set the categories).</p>
+        <p>Even when applying the same categories, two developers may obtain divergent results if they use different prompts and rules. The second building block is therefore a set of common reference classifiers. Each of these would be a fully specified measurement instrument for one classification dimension, designed and owned by the coordinating body, which every developer would run on its own systems when preparing releases. The task classifier would work in two steps, as Anthropic&rsquo;s <a href="https://assets.claude.com/03ed1410f74a65ae4cc2a27120d0875e1e569535.pdf">June 2026 classifier</a> does when it selects a DWA before a task. The first step of the approach would be to assign an IWA, the level at which the public reporting core would publish and at which OpenAI and Microsoft already classify; every developer would run this step. In the second step, the classifier would go beyond the IWA and assign a task statement from among those that O*NET links to it. Since this step adds a classification for each conversation and draws finer distinctions, at which <a href="https://blog.google/innovation-and-ai/technology/research/understanding-the-ai-economy/">ATLAS</a> found accuracy to be lower, it would be optional at first, with experimental status, so that developers that now classify at the IWA level could add it later.</p>
+        <h4>Validation</h4>
+        <p>Publications on AI usage combine directly observed and inferred metrics. The former include activity counts, system metadata, and records of model actions generated within developers&rsquo; systems, while the latter involve classifications, such as of a conversation&rsquo;s task or its relation to work. This distinction matters for both policy and research use: many inferred figures are somewhat uncertain or measured with error (some are estimated from a sample, while others are based on rough classifications), and yet an inferred figure can appear just as reliable in a table as an observed one. Every inferred metric should therefore be assigned a status: validated, or experimental where its methodology remains under development.</p>
+        <p>Validation under the standard would not require developers to exchange samples of conversations. This means that the confidentiality of conversations is less of a problem for validation than it would otherwise be: under a federated arrangement, the coordinating body or methodological panel could provide common evaluation code for execution within each developer&rsquo;s secure environment and oversee both the sampling procedure and the evaluation itself, with only disclosure-controlled outputs (such as accuracy measures, confusion matrices, and performance estimates by language or deployment mode) being returned. An effort should be made to collect voluntarily contributed conversations, together with information on directly recorded attributes such as the user&rsquo;s occupation or the purpose of the conversation, which could then be used in a shared public benchmark: every classifier could then be scored on the same test set. Within the public standard, any upgrade from experimental to validated should be decided by the coordinating body on the advice of the methodological panel.</p>
+      </details>
+    </div>
+    <div class="specimen release">
+      <div class="sh"><span><b>Developer X</b> &nbsp;&middot;&nbsp; Consumer chat &nbsp;&middot;&nbsp; United States &nbsp;&middot;&nbsp; Q3 2026</span><span>Deposited in registry &middot; machine-readable</span></div>
+      <div class="sg">Counts: totals, or an index against a base period</div>
+      <div class="sr rr"><div class="rk">Conversations</div><div class="rv">N</div><span class="badge b-ok">Observed</span></div>
+      <div class="sr rr"><div class="rk">Messages</div><div class="rv">N</div><span class="badge b-ok">Observed</span></div>
+      <div class="sr rr"><div class="rk">Tokens</div><div class="rv">N</div><span class="badge b-ok">Observed</span></div>
+      <div class="sr rr"><div class="rk">Active users (daily &middot; weekly &middot; monthly)</div><div class="rv">N &middot; N &middot; N</div><span class="badge b-ok">Observed</span></div>
+      <div class="sr rr"><div class="rk">Users with at least one work-related conversation</div><div class="rv">N</div><span class="badge b-mid">Experimental</span></div>
+      <div class="sr rr"><div class="rk">Workflows (on the developer&rsquo;s documented definition)</div><div class="rv">N</div><span class="badge b-mid">Experimental</span></div>
+      <div class="sg">Actions: share of conversations</div>
+      <div class="sr rr"><div class="rk">With an action beyond generating text</div><div class="rv">x%</div><span class="badge b-ok">Observed</span></div>
+      <div class="sr rr"><div class="rk">With an action that changed something outside the conversation</div><div class="rv">x%</div><span class="badge b-ok">Observed</span></div>
+      <div class="sg">Breakdowns: share of activity, one characteristic at a time</div>
+      <div class="sr rr"><div class="rk">By state (where feasible and safe)</div><div class="rv">x% each</div><span class="badge b-ok">Observed</span></div>
+      <div class="sr rr"><div class="rk">By language of interaction</div><div class="rv">x% each</div><span class="badge b-ok">Observed</span></div>
+      <div class="sr rr"><div class="rk">By task: O*NET Intermediate Work Activity for work, American Time Use Survey activity for non-work (with a residual for activity that matches none)</div><div class="rv">x% each</div><span class="badge b-mid">Experimental</span></div>
+      <div class="sr rr"><div class="rk">By work status (work or non-work)</div><div class="rv">x% each</div><span class="badge b-mid">Experimental</span></div>
+      <div class="sr rr"><div class="rk">By mode of use</div><div class="rv">x% each</div><span class="badge b-mid">Experimental</span></div>
+      <div class="sg">Documentation in every release</div>
+      <div class="sr rd"><div class="sk">Coverage</div><div class="sv">Interfaces covered &middot; exclusions and the share of activity they represent &middot; sampling rules</div></div>
+      <div class="sr rd"><div class="sk">Representativeness</div><div class="sv">Population covered (the developer&rsquo;s own users or a wider population estimated through calibration) &middot; type of usage covered (all, work-related, or non-work-related)</div></div>
+      <div class="sr rd"><div class="sk">Methods</div><div class="sv">Methodological notes &middot; changelog &middot; validation evidence</div></div>
+    </div>
+    <div class="figure-caption">What one release under the public reporting core would contain; N and x% stand for the figures it would report. <b>Observed</b> measures are activity counts, system metadata, and records of model actions generated within the developer&rsquo;s systems. Measures that involve classification are inferred, and carry <b>experimental</b> status until they are validated; workflow counts carry it until a common definition is agreed. Adapted from Box 3 of the paper.</div>
+
+    <div class="prose">
+      <h3>Controlled research access</h3>
+      <p>Controlled access would take three forms. With controlled aggregate access, researchers would query tables more detailed than those published openly, such as region &times; industry. Under firm-level linkage, a statistical agency would link firm-level usage to confidential wage and hiring records. Under in-house execution, researchers&rsquo; code would run inside the developer&rsquo;s systems, and only outputs passing disclosure checks would be released. The latter two build on existing arrangements.</p>
+    </div>
+    <div class="models">
+      <div class="model">
+        <div class="m-k">Firm-level linkage</div>
+        <h4>The US Census Bureau model</h4>
+        <p>The US Census Bureau <a href="https://www.census.gov/topics/research/guidance/restricted-use-microdata/standard-application-process.html">already operates in this way</a>, with Bureau staff matching person-level datasets supplied by researchers to the Bureau&rsquo;s own records using a protected identification key.</p>
+        <p class="m-new"><b>Under the framework,</b> developers would provide a statistical agency with one usage record for each enterprise customer, such as its quarterly activity and mix of tasks, with no conversation text. The agency would link these records to confidential wage, hiring, or administrative records using protected identifiers, and make only deidentified linked data available for analysis. Researchers could then examine the relationship between what a firm uses AI for and its subsequent hiring practices, skill requirements, and wages.</p>
+      </div>
+      <div class="model">
+        <div class="m-k">In-house execution</div>
+        <h4>The Anthropic pilot</h4>
+        <p>The <a href="https://www.anthropic.com/research/enabling-independent-research">pilot Anthropic reported in August 2026</a> allowed teams at Stanford, the University of Oxford, and METR to design studies that Anthropic then ran via its privacy-preserving analysis tool on roughly 250,000 Claude.ai and Claude Code conversations from April and May 2026, with the researchers free to publish their findings and Anthropic releasing the aggregate data. OpenAI&rsquo;s <a href="https://openai.com/index/economic-research-exchange/">Economic Research Exchange</a> also supports selected external researchers to study the economic effects of AI using OpenAI&rsquo;s tools and data.</p>
+        <p class="m-new"><b>Under the framework,</b> in-house execution would be the only route to conversation and workflow records, which cannot leave the developer&rsquo;s systems. Researchers could use this access to develop task taxonomies that reflect how people actually use AI and investigate whether patterns of interaction classified as &ldquo;augmentation&rdquo; or &ldquo;automation&rdquo; are associated with later changes in employment, wages, and task allocation. Both existing programs leave project selection and the terms of access to the developer; under the framework, researchers would be accredited and projects selected independently of the developer.</p>
+      </div>
+    </div>
+    <div class="prose" style="margin-top:22px">
+      <p>Controlled aggregate access is the lightest form. Because it carries no confidential external data, it could equally be hosted by an international organization, which would allow cross-country comparison.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ ROLES ============ -->
+<section class="band" id="roles">
+  <div class="wrap">
+    <div class="prose">
+      <h2><span class="no">5</span>Who does what</h2>
+      <p>The two tiers depend on data and capabilities that no single institution holds. For each part, the list below shows what is already in place and what would be new.</p>
+    </div>
+    <div class="rolekey">
+      <span><span class="sw" style="background:var(--accent)"></span><b>Data holders</b></span>
+      <span><span class="sw" style="background:var(--ok)"></span><b>Coordination and hosting</b></span>
+      <span><span class="sw" style="background:var(--mid)"></span><b>Independent review</b></span>
+    </div>
+    <div class="rolegrid roles4">
+      <div class="rl hold"><div>
+        <div class="rl-grp">Data holders</div>
+        <h4>Developers and cloud intermediaries</h4>
+        <p class="rl-in"><span class="rl-lab">In place</span>Four developers publish analyses of their usage data, and Anthropic already releases <a href="https://doi.org/10.48550/arXiv.2511.15080">task-level data for US states</a>. For the traffic they host, cloud intermediaries hold the customer relationship, and so may observe enterprise characteristics that the model developer does not, especially industry and firm size.</p><p class="rl-new"><span class="rl-lab">New</span>Developers publish regular, machine-readable releases on a common template, run the reference classifiers on their own systems, and report totals and user counts to the coordinating body. A developer could ask customers when they sign or renew enterprise contracts whether it may use their data for statistical analysis in privacy-protected form. Cloud intermediaries report activity volumes (including traffic to hosted open-weight models, which no developer observes) and enterprise characteristics.</p>
+      </div></div>
+      <div class="rl run"><div>
+        <div class="rl-grp">Coordination and hosting</div>
+        <h4>Coordinating body</h4>
+        <p class="rl-in"><span class="rl-lab">In place</span>Candidates exist: the US Department of Labor&rsquo;s planned <a href="https://fedscoop.com/labor-department-ai-workforce-hub-launch/">AI Workforce Hub</a>, the UK <a href="https://www.gov.uk/government/publications/introducing-the-ai-economics-institute/introducing-the-ai-economics-institute">AI Economics Institute</a>, and, internationally, the intergovernmental members of the partnership developing the <a href="https://www.lse.ac.uk/global-ai-forum/announcements/announcements-made-at-the-global-forum">Global AI Adoption Index</a>. The UK Institute has agreed to a joint statement with Anthropic, Google, OpenAI, and Microsoft on collaboration in support of evidence-based policymaking.</p><p class="rl-new"><span class="rl-lab">New</span>Maintain the reporting standard, the registry, and the reference classifiers. Publish combined totals of activity (or an index) and an adoption rate for each country. Decide the status of measures, and set common terms for controlled research access.</p>
+      </div></div>
+      <div class="rl run"><div>
+        <div class="rl-grp">Coordination and hosting</div>
+        <h4>Statistical agencies</h4>
+        <p class="rl-in"><span class="rl-lab">In place</span>The US Census Bureau&rsquo;s <a href="https://census.gov/about/adrm/fsrdc.html">Federal Statistical Research Data Centers</a> and the UK Office for National Statistics <a href="https://www.ons.gov.uk/aboutus/whatwedo/statistics/requestingstatistics/secureresearchservice/aboutthesecureresearchservice">Secure Research Service</a> already run secure research environments for confidential data. The Census Bureau&rsquo;s <a href="https://www.census.gov/hfp/btos">Business Trends and Outlook Survey</a> already asks firms about AI in periodic supplements.</p><p class="rl-new"><span class="rl-lab">New</span>Host firm-level linkage, help to set the common definitions and disclosure principles of the public standard, and ask in household surveys which AI services a respondent uses.</p>
+      </div></div>
+      <div class="rl check"><div>
+        <div class="rl-grp">Independent review</div>
+        <h4>Methodological panel</h4>
+        <p class="rl-new"><span class="rl-lab">New</span>Independent researchers and representatives of statistical agencies, advised by methodological leads from participating developers, advise on the reference classifiers and review the evidence supporting inferred measures.</p>
+      </div></div>
+    </div>
+
+    <div class="prose" style="margin-top:44px">
+      <h3>Incentives for developers</h3>
+      <p>Developers have shown that they are willing in principle to take part: the four reviewed here are among the companies developing the Global AI Adoption Index. All four also signed the <a href="https://impact.indiaai.gov.in/outcome-resources">Delhi commitments</a>, along with Amazon, Cohere, G42, Meta, Mistral AI, and four Indian firms; xAI and the Chinese developers did not. Two considerations favor their participation in a sustained reporting framework.</p>
+    </div>
+    <div class="args">
+      <div class="arg"><div><h4>Good faith, and narrower rules</h4><p>Reporting voluntarily allows developers to demonstrate good faith and responsibility, and gives regulators the evidence they need to target rules narrowly. If detailed information is not collected, then it also becomes difficult to target rules in this way.</p></div></div>
+      <div class="arg"><div><h4>Credibility</h4><p>It is always difficult to assess a developer&rsquo;s account of how its platform is used when it comes from its own analysis alone; an account that rests on a common standard and independent checks carries more weight.</p></div></div>
+    </div>
+    <div class="safeguard">
+      <div class="sg-k">Credibility safeguards</div>
+      <p>Since developers hold the underlying data, external parties need a way to assess the credibility of published results. <a href="https://doi.org/10.1002/14651858.MR000033.pub3">Lundh et al. (2017)</a> find, for example, that drug and device studies sponsored by the manufacturer more often reach favorable conclusions than other studies. Under the framework, the coordinating body would design and own the reference classifiers, and developers would document changes to their methods and submit to independent audits. Research access would be governed by institutions independent of the developers, and those funding the work would have no influence over its review.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHERE TO START ============ -->
+<section id="next">
+  <div class="wrap">
+    <div class="prose">
+      <h2><span class="no">6</span>Where to start</h2>
+      <p>Quarterly national releases following a documented template could begin today, with common definitions to follow as they are agreed. A developer need not wait for its peers: a first mover would report on its own documented definitions, and its releases would describe its platform over time but could not be compared with other developers&rsquo; figures. The partnership developing the <a href="https://www.lse.ac.uk/global-ai-forum/announcements/announcements-made-at-the-global-forum">Global AI Adoption Index</a> is the vehicle now forming for agreement on common definitions. Subnational reporting and the three forms of controlled access could develop alongside these, to the extent that statistical capacity and contractual arrangements allow. For many developing countries, even comparable national statistics on AI use would represent a major advance.</p>
+      <p>Usage data cannot replace surveys and official statistics, but should be seen as a complement to them. Surveys reach the people and firms that do not use AI and the use that no reporting platform observes, and they are a means of checking claims derived from developer data.</p>
+      <p>The <a href="https://impact.indiaai.gov.in/outcome-resources">Delhi commitments</a> are voluntary, but together with the Index they give this work a starting point, and the commitments fall due at the <a href="https://genevaaisummit.swiss/">Geneva summit</a> scheduled for June 2027.</p>
+    </div>
+
+    <details class="gloss">
+      <summary>Terms used on this page</summary>
+      <dl>
+        <dt>Frontier AI</dt><dd>By frontier AI we mean the most capable general-purpose models and the products built on them, such as Claude, ChatGPT, Copilot, and Gemini.</dd>
+        <dt>Usage data</dt><dd>Anonymized records of what users ask AI systems to do, which the published analyses report as aggregated statistics.</dd>
+        <dt>Classifier</dt><dd>All four developers have used language models as classifiers, prompting them to label a conversation, a message, or a cluster of similar conversations.</dd>
+        <dt>Exposure studies</dt><dd>Exposure studies estimate how much of an occupation&rsquo;s work AI could perform or how much time it might save.</dd>
+        <dt>O*NET</dt><dd>The US Occupational Information Network, which links each of its roughly 1,000 occupations to a set of task statements (about 19,000 in all) and each task to a set of Detailed Work Activities (DWAs; about 2,000), and groups DWAs into 332 Intermediate Work Activities (IWAs).</dd>
+        <dt>Service line and deployment mode</dt><dd>A service line is a specific developer product, such as a chatbot, an AI search product, a first-party API, or a standalone coding agent, while the deployment mode distinguishes between consumer and enterprise use.</dd>
+        <dt>Reference classifier</dt><dd>A reference classifier would be a fully specified measurement instrument for one classification dimension, designed and owned by the coordinating body, which every developer would run on its own systems when preparing releases.</dd>
+        <dt>Cloud intermediaries</dt><dd>Much enterprise AI usage takes place through cloud platforms such as Amazon Bedrock, Azure OpenAI Service, and Vertex AI, rather than directly through model developers.</dd>
+        <dt>Open-weight models</dt><dd>Open-weight models such as Meta&rsquo;s Llama can be downloaded and run by anyone. Usage data cannot show the use that no reporting platform observes, such as a model that a firm runs on its own hardware; surveys are the practical route.</dd>
+        <dt>Agentic use</dt><dd>Use in which the model takes actions beyond generating text (a tool call, file edit, code execution, or browser action).</dd>
+        <dt>Workflow</dt><dd>The proposed unit of agentic usage: a workflow would begin when a user sets an agent a goal, whether directly or via a scheduled or automated trigger, and end when the task is completed or abandoned, or after a specified period of inactivity.</dd>
+        <dt>Controlled access</dt><dd>Access to detailed data for accredited researchers under secure conditions, as national statistical agencies already provide for confidential microdata.</dd>
+      </dl>
+    </details>
+  </div>
+</section>
+
+<footer id="paper">
+  <div class="cite">
+    <div class="f-k">Read the full paper</div>
+    <p><em>Unlocking AI Usage Data for Labor Market Research: Design Choices and Tradeoffs.</em><br>
+    Sharp, Teutloff, Chandar, Petel, and Bommasani (2026).</p>
+    <p class="thanks">Thanks to Sam Manning, Julian Jacobs, Fabian Stephany, and Timm Teubner for helpful comments.</p>
+    <p class="contact-line">Lead author and contact: <a href="https://sites.google.com/view/matthewsharp/home">Matthew Sharp</a>, Oxford Martin AI Governance Initiative</p>
+    <div class="btns">
+      <a class="btn" href="paper.html">Download PDF</a>
+      <a class="btn js-mail" href="#paper">Show email address</a>
+    </div>
+
+    <div class="bibbox" id="bibtex" title="Click to copy">
+      <div class="bib-head"><span>BibTeX</span><button type="button" id="bibcopy">Copy</button></div>
+      <pre id="bibpre">@techreport{sharp2026usage,
+  title       = {Unlocking AI Usage Data for Labor Market Research: Design Choices and Tradeoffs},
+  author      = {Sharp, Matthew and Teutloff, Ole and Chandar, Bharat and Petel, Mateo and Bommasani, Rishi},
+  year        = {2026},
+  institution = {Oxford Martin AI Governance Initiative},
+  note        = {Working paper}
+}</pre>
+    </div>
+    <div class="fineprint">December 2026</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var box=document.getElementById('bibtex'),btn=document.getElementById('bibcopy'),pre=document.getElementById('bibpre');
+  if(!box||!btn||!pre)return;
+  function done(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy';},1600);}
+  function copy(){
+    var t=pre.textContent;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback);}else{fallback();}
+    function fallback(){var r=document.createRange();r.selectNodeContents(pre);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);try{document.execCommand('copy');done();}catch(e){}}
+  }
+  box.addEventListener('click',copy);
+})();
+(function(){
+  var k='a3UuY2EueG8ubml0cmFtZHJvZnhvQHByYWhzLndlaHR0YW0=';
+  var links=document.querySelectorAll('a.js-mail');
+  function show(e){
+    if(this.getAttribute('data-shown'))return;
+    e.preventDefault();
+    var a=atob(k).split('').reverse().join('');
+    for(var i=0;i<links.length;i++){links[i].textContent=a;links[i].href='mai'+'lto:'+a;links[i].setAttribute('data-shown','1');}
+  }
+  for(var i=0;i<links.length;i++){links[i].addEventListener('click',show);}
+})();
+</script>
+<script>
+(function(){
+  var links=document.querySelectorAll('a.lf-item');
+  for(var i=0;i<links.length;i++){links[i].addEventListener('click',function(e){
+    var t=document.getElementById(this.getAttribute('href').slice(1));
+    if(t&&t.tagName==='DETAILS'){t.open=true;}
+  });}
+})();
+</script>
+</body>
+</html>
