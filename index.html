@@ -455,6 +455,8 @@
   .more-link{max-width:800px;margin:18px auto 0;font-size:15px}
   .more-link a{text-decoration:none}
   .more-link a:hover{text-decoration:underline}
+  /* title on one line from tablet width up; it still wraps on phones */
+  @media (min-width:760px){header h1{white-space:nowrap;max-width:none;width:min(960px,calc(100vw - 80px));margin-left:50%;transform:translateX(-50%);font-size:min(36px,calc((100vw - 80px) / 24.9))}}
 </style>
 </head>
 <body>
