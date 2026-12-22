@@ -8,6 +8,12 @@
 <meta property="og:title" content="Unlocking AI Usage Data for Labor Market Research: Design Choices and Tradeoffs">
 <meta property="og:description" content="What people use frontier AI for, why the four developers' figures cannot yet be compared directly or combined, and a framework of two reporting tiers: comparable public releases and controlled access for accredited researchers.">
 <meta property="og:type" content="article">
+<meta property="og:url" content="https://ai-usage-data.github.io/">
+<meta property="og:image" content="https://ai-usage-data.github.io/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Unlocking AI Usage Data for Labor Market Research: Design Choices and Tradeoffs, by Sharp, Teutloff, Chandar, Petel, and Bommasani">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
@@ -459,6 +465,29 @@
   .more-link a:hover{text-decoration:underline}
   /* title on one line from tablet width up; it still wraps on phones */
   @media (min-width:760px){header h1{white-space:nowrap;max-width:none;width:min(960px,calc(100vw - 80px));margin-left:50%;transform:translateX(-50%);font-size:min(36px,calc((100vw - 80px) / 24.9))}}
+  /* ---------- version 63: layout tidying ---------- */
+  p,li,td,dd,.p-face,.lf-item{text-wrap:pretty}
+  h1,h2,h3{text-wrap:balance}
+  .nb{white-space:nowrap}
+  footer p{text-wrap:balance}
+  details.more p + p{margin-top:12px}
+  .specimen .sh{align-items:baseline}
+  details.gloss summary::before{content:"+ ";font-weight:600}
+  details.gloss[open] summary::before{content:"\2013\00a0"}
+  @media (max-width:760px){.mm-target{margin-top:14px}}
+  @media (max-width:640px){
+    table.ct,table.ct tbody,table.ct tr,table.ct td{display:block;width:auto}
+    table.ct tr:first-child{display:none}
+    table.ct tr{padding:10px 12px;border-top:1px solid var(--line)}
+    table.ct tr:nth-child(2){border-top:none}
+    table.ct td{border:none;padding:3px 0}
+    table.ct td:first-child{font-size:14.5px}
+    table.ct td:not(:first-child)::before{display:block;margin-top:5px;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+    table.ct td:nth-child(2)::before{content:"Platforms analyzed"}
+    table.ct td:nth-child(3)::before{content:"Open data"}
+    table.ct td:nth-child(4)::before{content:"Totals?"}
+    table.ct{border:1px solid var(--line)}
+  }
 </style>
 </head>
 <body>
@@ -524,7 +553,7 @@
   <div class="wrap">
     <div class="prose">
       <h2><span class="no">1</span>Background</h2>
-      <h3>How usage data is constructed</h3>
+      <h3>How usage data are constructed</h3>
       <p>Most published analyses are based on transcripts of conversations between a user and an AI chatbot. There is also some early work based on the records of AI agents, which act as well as write text (by editing files or running code, for example). Each developer classifies these interactions using privacy-preserving methods, and all four have used language models as classifiers, prompting them to label a conversation, a message, or a cluster of similar conversations. <a href="https://doi.org/10.48550/arXiv.2412.13678">Anthropic&rsquo;s framework</a>, for example, has a model summarize each conversation and groups similar conversations into clusters, so that analysts can study patterns of use without reading the conversations themselves. With a large enough sample of labeled interactions, a developer can estimate what share of conversations involve coding, for example, and see whether this has changed since its last release.</p>
     </div>
 
@@ -538,7 +567,7 @@
       <div class="turn user"><div class="who">User</div><p>&ldquo;write reply email for Please provide clarification on why there was a delay in notifying us of the in-situ parameter (DO) exceedance and why there was no follow-up action taken after the exceedance was recorded. <span class="trunc">[&hellip;]</span>&rdquo;</p></div>
       <div class="turn"><div class="who">Assistant</div><p><span class="trunc">[drafts a reply that accepts responsibility and proposes three fixes]</span></p></div>
     </div>
-    <div class="figure-caption">A real conversation with GPT-3.5, recorded on July 5, 2023. It comes from the <a href="https://huggingface.co/datasets/allenai/WildChat-1M">WildChat</a> dataset (<a href="https://arxiv.org/abs/2405.01470">Zhao et al., 2024</a>; ODC-BY license), a public set of conversations with a third-party chatbot, which offered online users free access to GPT-3.5 and GPT-4 in exchange for their opt-in consent. The last request is cut short. For Anthropic and Microsoft this conversation is one observation; for OpenAI&rsquo;s Signals releases, which sample single messages, it could be up to four.</div>
+    <div class="figure-caption">A real conversation with GPT-3.5, recorded on July 5, 2023. It comes from the <a href="https://huggingface.co/datasets/allenai/WildChat-1M">WildChat</a> dataset (<a href="https://arxiv.org/abs/2405.01470">Zhao et al., 2024</a>; <span class="nb">ODC-BY</span> license), a public set of conversations with a third-party chatbot, which offered online users free access to <span class="nb">GPT-3.5</span> and <span class="nb">GPT-4</span> in exchange for their opt-in consent. The last request is cut short. For Anthropic and Microsoft this conversation is one observation; for OpenAI&rsquo;s Signals releases, which sample single messages, it could be up to four.</div>
 
     <div class="prose" style="margin-top:32px">
       <p>Some fields are recorded by the system, but many of the most important have to be inferred from the exchange: whether the interaction is part of paid work, what task is being carried out, and how much of the work is being delegated to the model. In some analyses, so is the user&rsquo;s occupation; others map tasks to the occupations that list them, or take occupation from a separate record.</p>
@@ -568,7 +597,7 @@
       </div>
     </div>
     <div class="prose" style="margin-top:40px">
-      <h3>Where usage data fits in the evidence base</h3>
+      <h3>Where usage data fit in the evidence base</h3>
     </div>
 
     <div class="flowfig">
@@ -750,7 +779,8 @@
         </summary>
         <div class="p-body">
           <p style="margin-top:16px"><strong>Present the labels as descriptive. Test further whether they predict later labor market outcomes.</strong></p>
-          <p style="margin-top:10px">Developers could still publish augmentation and automation labels or delegation scores, but as descriptive measures with clear definitions and caveats. Early evidence suggests that some of the labels are associated with labor market outcomes: <a href="https://digitaleconomy.stanford.edu/app/uploads/2026/08/Canaries_August2026.pdf">Brynjolfsson, Chandar, and Chen (2026)</a> find that the relative decline in employment of young workers is concentrated in occupations where a larger share of Claude use is labeled as automation. But most have yet to be tested, and researchers can examine how well they predict later changes in task allocation, hiring, wages, or occupational structure where those outcomes are observed. Some comparisons are already possible with public data. Anthropic publishes a <a href="https://www.anthropic.com/research/economic-index-data-release-december-2026">monthly index</a> of usage per capita for every US state from April 2024, which could be examined alongside state-level job postings and wage statistics, although it covers only one platform&rsquo;s personal plans and shows each state&rsquo;s usage relative to other states, not its growth. More detailed comparisons, such as of usage by occupation within a local labor market, and tests on firm-level usage linked to confidential records require controlled access.</p>
+          <p style="margin-top:10px">Developers could still publish augmentation and automation labels or delegation scores, but as descriptive measures with clear definitions and caveats. Early evidence suggests that some of the labels are associated with labor market outcomes: <a href="https://digitaleconomy.stanford.edu/app/uploads/2026/08/Canaries_August2026.pdf">Brynjolfsson, Chandar, and Chen (2026)</a> find that the relative decline in employment of young workers is concentrated in occupations where a larger share of Claude use is labeled as automation. But most have yet to be tested, and researchers can examine how well they predict later changes in task allocation, hiring, wages, or occupational structure where those outcomes are observed.</p>
+          <p style="margin-top:10px">Some comparisons are already possible with public data. Anthropic publishes a <a href="https://www.anthropic.com/research/economic-index-data-release-december-2026">monthly index</a> of usage per capita for every US state from April 2024, which could be examined alongside state-level job postings and wage statistics, although it covers only one platform&rsquo;s personal plans and shows each state&rsquo;s usage relative to other states, not its growth. More detailed comparisons, such as of usage by occupation within a local labor market, and tests on firm-level usage linked to confidential records require controlled access.</p>
         </div>
       </details>
       <details class="pcard measure" id="lim-agentic">
@@ -781,7 +811,7 @@
 
     <div class="prose">
       <h3>The public reporting core</h3>
-      <p>Each developer would publish separate releases for consumer and enterprise use of each of its products (such as a chatbot or a coding agent) at least once a quarter. These would show how many active users the product has in each country and how much they use it, including what share of this use relates to work. They would also cover tasks, language, and mode of use (how the user and the model divide the work). Developers with data on industry and firm size should also publish enterprise use by each, where contracts and disclosure rules allow. For comparisons across developers, all would use common definitions and run the same reference classifiers, designed and owned by a coordinating body (Section 5).</p>
+      <p>Each developer would publish separate releases for consumer and enterprise use of each of its products (such as a chatbot or a coding agent) at least once a quarter. These would show how many active users the product has in each country and how much they use it, including what share of this use relates to work. They would also cover tasks, language, and mode of use (how the user and the model divide the work). Developers with data on industry and firm size should also publish enterprise use by each, where contracts and disclosure rules allow. For comparisons across developers, all would use common definitions and run the same reference classifiers, designed and owned by a coordinating body (Section&nbsp;5).</p>
       <p>The core would answer only some of the questions that matter for labor market policy. It would show which activities AI is used for and how that changes over time. Questions about the tasks within an occupation, or about work outside it, depend on knowing users&rsquo; occupations, which would come from voluntary reporting by users or from controlled access.</p>
       <details class="more">
         <summary>How the public reporting core would work: totals, classifiers, and validation</summary>
@@ -851,7 +881,7 @@
   <div class="wrap">
     <div class="prose">
       <h2><span class="no">5</span>Who does what</h2>
-      <p>The two tiers depend on data and capabilities that no single institution holds. For each part, the list below shows what is already in place and what would be new.</p>
+      <p>The two tiers depend on data and capabilities that no single institution holds. For each part, the cards below show what is already in place and what would be new.</p>
     </div>
     <div class="rolekey">
       <span><span class="sw" style="background:var(--accent)"></span><b>Data holders</b></span>
@@ -862,17 +892,17 @@
       <div class="rl hold"><div>
         <div class="rl-grp">Data holders</div>
         <h4>Developers and cloud intermediaries</h4>
-        <p class="rl-in"><span class="rl-lab">In place</span>Four developers publish analyses of their usage data, and Anthropic gives task-level data for US states in its <a href="https://www.anthropic.com/research/economic-index-data-release-december-2026">monthly release</a>. For the traffic they host, cloud intermediaries hold the customer relationship, and so may observe enterprise characteristics that the model developer does not, especially industry and firm size.</p><p class="rl-new"><span class="rl-lab">New</span>Developers publish regular, machine-readable releases on a common template, run the reference classifiers on their own systems, and report totals and user counts to the coordinating body. A developer could ask customers when they sign or renew enterprise contracts whether it may use their data for statistical analysis in privacy-protected form. Cloud intermediaries report activity volumes (including traffic to hosted open-weight models, which no developer observes) and enterprise characteristics.</p>
+        <p class="rl-in"><span class="rl-lab">In place</span>Four developers publish analyses of their usage data, and Anthropic gives task-level data for US states in its <a href="https://www.anthropic.com/research/economic-index-data-release-december-2026">monthly release</a>. For the traffic they host, cloud intermediaries hold the customer relationship, and so may observe enterprise characteristics that the model developer does not, especially industry and firm size.</p><p class="rl-new"><span class="rl-lab">New</span>Developers would publish regular, machine-readable releases on a common template, run the reference classifiers on their own systems, and report totals and user counts to the coordinating body. A developer could ask customers when they sign or renew enterprise contracts whether it may use their data for statistical analysis in privacy-protected form. Cloud intermediaries would report activity volumes (including traffic to hosted open-weight models, which no developer observes) and enterprise characteristics.</p>
       </div></div>
       <div class="rl run"><div>
         <div class="rl-grp">Coordination and hosting</div>
         <h4>International coordinating body</h4>
-        <p class="rl-in"><span class="rl-lab">In place</span>A candidate exists: the intergovernmental members of the partnership developing the <a href="https://www.lse.ac.uk/global-ai-forum/announcements/announcements-made-at-the-global-forum">Global AI Adoption Index</a>.</p><p class="rl-new"><span class="rl-lab">New</span>Maintain the reporting standard and reference classifiers, and keep a registry of all releases. Determine the status of measures, organize audits, and set minimum disclosure standards and common terms for controlled research access. Publish experimental national adoption estimates, combined totals of activity (or an index), and, where classifications are comparable, combined task shares.</p>
+        <p class="rl-in"><span class="rl-lab">In place</span>A candidate exists: the intergovernmental members of the partnership developing the <a href="https://www.lse.ac.uk/global-ai-forum/announcements/announcements-made-at-the-global-forum">Global AI Adoption Index</a>.</p><p class="rl-new"><span class="rl-lab">New</span>The body would maintain the reporting standard and reference classifiers, and keep a registry of all releases. It would determine the status of measures, organize audits, and set minimum disclosure standards and common terms for controlled research access. It would also publish experimental national adoption estimates, combined totals of activity (or an index), and, where classifications are comparable, combined task shares.</p>
       </div></div>
       <div class="rl run"><div>
         <div class="rl-grp">Coordination and hosting</div>
         <h4>National bodies</h4>
-        <p class="rl-in"><span class="rl-lab">In place</span>Candidates include the US Bureau of Labor Statistics and the UK <a href="https://www.gov.uk/government/publications/introducing-the-ai-economics-institute/introducing-the-ai-economics-institute">AI Economics Institute</a>. The UK Institute has agreed to a joint statement with Anthropic, Google, OpenAI, and Microsoft on collaboration in support of evidence-based policymaking. The same four developers have said they will share data or findings on usage with the US <a href="https://siworkforcehub.gov/">SI Workforce Hub</a>.</p><p class="rl-new"><span class="rl-lab">New</span>Agree with developers on data for their own country, which may be more detailed than the standard requires (for example, by region, industry, or firm size) but would use the common definitions and classifiers. Receive these data in confidence, publish national figures, and work with the agency that hosts firm-level linkage. The Bureau of Labor Statistics could also maintain the reporting standard until an international body takes this on.</p>
+        <p class="rl-in"><span class="rl-lab">In place</span>Candidates include the US Bureau of Labor Statistics and the UK <a href="https://www.gov.uk/government/publications/introducing-the-ai-economics-institute/introducing-the-ai-economics-institute">AI Economics Institute</a>. The UK Institute has agreed to a joint statement with Anthropic, Google, OpenAI, and Microsoft on collaboration in support of evidence-based policymaking. The same four developers have said they will share data or findings on usage with the US <a href="https://siworkforcehub.gov/">SI Workforce Hub</a>.</p><p class="rl-new"><span class="rl-lab">New</span>National bodies would agree with developers on data for their own country, which may be more detailed than the standard requires (for example, by region, industry, or firm size) but would use the common definitions and classifiers. They would receive these data in confidence, publish national figures, and work with the agency that hosts firm-level linkage. The Bureau of Labor Statistics could also maintain the reporting standard until an international body takes this on.</p>
       </div></div>
       <div class="rl run"><div>
         <div class="rl-grp">Coordination and hosting</div>
@@ -909,7 +939,8 @@
   <div class="wrap">
     <div class="prose">
       <h2><span class="no">6</span>Where to start</h2>
-      <p>Quarterly national releases following a documented template could begin today, with common definitions to follow as they are agreed. A developer need not wait for its peers: a first mover would report on its own documented definitions, and its releases would describe its platform over time but could not be compared with other developers&rsquo; figures. Smaller developers could begin with activity totals and active-user counts, which need no classifier. The partnership developing the <a href="https://www.lse.ac.uk/global-ai-forum/announcements/announcements-made-at-the-global-forum">Global AI Adoption Index</a> provides an opportunity to agree on common definitions. Subnational reporting and the three forms of controlled access could develop alongside these, to the extent that statistical capacity and contractual arrangements allow. For many developing countries, even comparable national statistics on AI use would represent a major advance. Governments could also act now: by asking about AI use in existing surveys, choosing a national body to agree on data with developers, and deciding which institution would host controlled access.</p>
+      <p>Quarterly national releases following a documented template could begin today, with common definitions to follow as they are agreed. A developer need not wait for its peers: a first mover would report on its own documented definitions, and its releases would describe its platform over time but could not be compared with other developers&rsquo; figures. Smaller developers could begin with activity totals and active-user counts, which need no classifier.</p>
+      <p>The partnership developing the <a href="https://www.lse.ac.uk/global-ai-forum/announcements/announcements-made-at-the-global-forum">Global AI Adoption Index</a> provides an opportunity to agree on common definitions. Subnational reporting and the three forms of controlled access could develop alongside these, to the extent that statistical capacity and contractual arrangements allow. For many developing countries, even comparable national statistics on AI use would represent a major advance. Governments could also act now: by asking about AI use in existing surveys, choosing a national body to agree on data with developers, and deciding which institution would host controlled access.</p>
       <p>Usage data cannot replace surveys and official statistics, but should be seen as a complement to them. Surveys reach the people and firms that do not use AI and the use that no reporting platform observes, and they are a means of checking claims derived from developer data.</p>
       <p>The <a href="https://impact.indiaai.gov.in/outcome-resources">Delhi commitments</a> are voluntary, but together with the Index they give this work a starting point, and the commitments fall due at the <a href="https://genevaaisummit.swiss/">Geneva summit</a> scheduled for June 2027.</p>
     </div>
@@ -936,7 +967,7 @@
     <p><em>Unlocking AI Usage Data for Labor Market Research: Design Choices and Tradeoffs.</em><br>
     Sharp, Teutloff, Chandar, Petel, and Bommasani (2026).</p>
     <p class="thanks">Thanks to Sam Manning, Julian Jacobs, Fabian Stephany, and Timm Teubner for helpful comments.</p>
-    <p class="contact-line">Lead author and contact: <a href="https://matthewjsharp.github.io/">Matthew Sharp</a>, Oxford Martin AI Governance Initiative</p>
+    <p class="contact-line">Lead author and contact: <a href="https://matthewjsharp.github.io/">Matthew Sharp</a>, Oxford Martin AI Governance Initiative and Centre for Technology and Society, University of Oxford</p>
     <div class="btns">
       <a class="btn" href="paper.html">Download PDF</a>
       <a class="btn js-mail" href="#paper">Show email address</a>
